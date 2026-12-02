@@ -34,6 +34,7 @@ export const L = {
   featAlerts: '/features/price-alerts',
   featCompare: '/features/price-comparison',
   featRrp: '/features/recommended-retail-price',
+  prodPricingEngine: '/product/pricing-engine',
 };
 
 export type MenuItem = { t: string; d?: string; href: string };
@@ -45,7 +46,7 @@ export const PRODUCT: MenuItem[] = [
   { t: 'Competitive Data', d: 'Clean, matched competitor data at catalog scale.', href: L.compData },
   { t: 'Price Scraping', d: 'Managed extraction from any marketplace or store.', href: L.scraping },
   { t: 'Product Matching', d: 'AI matching with human QC on every SKU.', href: L.matching },
-  { t: 'Price Engine', d: 'The core engine behind every price recommendation.', href: '#' },
+  { t: 'Price Engine', d: 'The core engine behind every price recommendation.', href: L.prodPricingEngine },
   { t: 'Price Optimization', d: 'Find the price that balances volume and margin.', href: '#' },
   { t: 'Predictive Pricing', d: 'Forecast market moves before they happen.', href: L.predictive },
 ];

@@ -1,0 +1,619 @@
+---
+// Native Astro port of the delivered "Pricing Engine" product page.
+// Static initial render (tick 0) + the 0.9s loop reimplemented in vanilla JS:
+// hero SmartPrice guardrail dot, publish/hold state (shared hero + step 3),
+// inputs->engine flow, blanket-rule cards, repricer-vs table, 3-step how-it-works
+// (inputs highlight, rule-builder + KPI + alerts screenshot highlights, queue),
+// guardrails, explainability (why-steps + Agent typing), CTA chips; FAQ; reveal.
+import PriceLeapLayout from '../../layouts/PriceLeapLayout.astro';
+
+// Internal links. Pricing Decision Engine / Price Optimization / Margin Protection
+// have no page on this site yet -> '#'. Predictive Pricing + Book a Demo resolve.
+const R = { pred: '/predictive-pricing', demo: '/book-a-demo', pde: '#', opt: '#', margin: '#' };
+
+const MIN = 25, MAX = 36, pct = (v: number) => ((v - MIN) / (MAX - MIN) * 100);
+const AGENT_Q = 'Which prices dropped most this week?';
+
+const LG: [string, string, number, string][] = [['McAfee', 'Geist,sans-serif', 600, '0'], ['Xometry', 'Geist,sans-serif', 500, '-.01em'], ['Do it Best', 'Inter,sans-serif', 700, '-.02em'], ['Wolt', 'Geist,sans-serif', 700, '.02em'], ['neho', 'Inter,sans-serif', 600, '-.03em'], ['apoBank', 'Geist,sans-serif', 700, '-.02em']];
+const logos = [...LG, ...LG].map(([t, f, w, ls]) => ({ t, f, w, ls }));
+
+const basics = ['Calculates a SmartPrice for every SKU from the competitors you track and your product cost', 'Keeps each SmartPrice between the margin floor and ceiling set for its product group', 'Warns you before a SmartPrice would break MAP', 'Shows the active rule behind every recommendation'];
+
+const inputsData = [['Competitor prices', '3 tracked · cheapest $33.05'], ['Product cost', 'Total cost $24.80'], ['Your rule', 'Group · Headphones']];
+const checksData: [string, number][] = [['Floor $27.10', 3], ['Ceiling $34.00', 4], ['MAP $29.00', 5]];
+
+const compDots = [['Rival A · $33.05', 33.05], ['Rival B · $34.49', 34.49], ['Rival C · $35.20', 35.20]].map(([t, v]) => ({ t, x: pct(v as number).toFixed(2) }));
+
+const inData: [string, string, string, string][] = [
+  ['Competitor prices', 'Tracked competitor URLs, found by AI or added by you', '1x, 2x or 3x daily by plan, or on demand', 'M3 17l6-6 4 4 8-8M15 7h6v6'],
+  ['Your price', 'Your product URL, or a manual override', 'With each check', 'M3 12V3h9l9 9-9 9-9-9zM7.5 7.5h.01'],
+  ['Product cost and add-on cost', 'Entered on the product', 'When you update it', 'M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6'],
+  ['MAP and MSRP', 'Entered on the product, with validity dates', 'When you update it', 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z'],
+  ['Marketplace listings', 'Amazon Seller Central, Walmart Marketplace, eBay Seller Hub, Target Plus (integrations)', 'With each sync', 'M3 9l2-5h14l2 5M4 9v11h16V9M3 9h18'],
+];
+const inRows = inData.map(([t, src, f, ico], i) => ({ t, s: src, f, ico, bb: i < 4 ? '1px solid #F5ECE5' : 'none', bg: i === 0 ? '#FFF9F4' : '#FFFFFF', ib: i === 0 ? '#1C130E' : '#FFFFFF', ibc: i === 0 ? '#1C130E' : '#EFE3DA', ic: i === 0 ? '#FFFFFF' : '#C2410C', fc: i === 0 ? '#C2410C' : '#7F7066' }));
+
+const cmp = [['How the price is set', 'One move for every SKU', 'A rule per product group: a gap above or below a benchmark, or equal to it'], ['Which competitors count', 'All of them', 'Only the competitors you select for that rule'], ['Margin', 'Often checked after the price changes', 'Floor and ceiling from total cost, applied to every SmartPrice'], ['MAP', 'Not checked', 'Violation alerts, plus a warning before a SmartPrice breaks MAP'], ['Going live', 'Automatic', 'Preview, review, then Publish price']].map(([k, a, b], i) => ({ k, a, b, bb: i < 4 ? '1px solid #F5ECE5' : 'none' }));
+
+const stepNav = [['01', 'Add products', '#step1'], ['02', 'Set the rule', '#step2'], ['03', 'Review & publish', '#step3']].map(([n, t, href], i) => ({ n, t, href, sepD: i < 2 ? 'inline-block' : 'none' }));
+
+const queue = [['↓', 'Competitor price drop', 'Rival B · $33.05 → $31.90', '2m'], ['∅', 'Competitor out of stock', 'Rival C · Headphones', '18m'], ['!', 'MAP violation', 'Seller 2841 below MAP $29.00', '1h']].map(([mk, t, d, time], i) => { const warn = i === 2; return { mk, t, d, time, bb: i < 2 ? '1px solid #F5ECE5' : 'none', bg: i === 0 ? '#FFF9F4' : '#FFFFFF', ib: warn ? '#FFF4EC' : '#FBF3EC', ibc: warn ? '#FFD8BE' : '#EFE3DA', ic: warn ? '#C2410C' : '#3A302A' }; });
+
+const guards = ['Margin floor and ceiling, calculated from total cost', 'Price position: a set gap above or below a benchmark, or equal to it', 'Which competitors count for each rule', 'Market position rules, either standard rank-based or your own percentage thresholds', 'MAP and MSRP violation alerts, plus a warning before a SmartPrice would break MAP'].map((t, i) => ({ t, n: '0' + (i + 1), bb: i < 4 ? '1px solid #F5ECE5' : 'none' }));
+
+const whyData: [string, string, string][] = [['Cheapest competitor', '$33.05', '#1C130E'], ['Beat by 5%', '$31.40', '#1C130E'], ['Above floor $27.10', '✓', '#1E7A3D'], ['Below ceiling $34.00', '✓', '#1E7A3D'], ['Above MAP $29.00', '✓', '#1E7A3D']];
+const why = whyData.map(([t, v, vc], i) => ({ t, v, vc, mk: String(i + 1), o: '.35', lineD: i < 4 ? 'block' : 'none', nb: '#FFFFFF', nbc: '#EFE3DA', nc: '#7F7066' }));
+
+const ctaChipsData = ['Product groups', 'Rules', 'SmartPrice previews', 'Alerts'];
+const ctaChips = ctaChipsData.map((t, i) => ({ t, bg: i === 0 ? '#FFF4EC' : '#FFFFFF', bc: i === 0 ? '#FFD8BE' : '#EFE3DA', c: i === 0 ? '#C2410C' : '#665A51', dot: i === 0 ? '#F7631E' : '#D7C6BA' }));
+
+const FQ: [string, string][] = [
+  ['What is a pricing engine?', "A pricing engine is software that turns pricing inputs into a recommended price for each product. In retail and ecommerce, those inputs are competitor prices, your costs and the pricing rules you set. PriceLeap's engine calculates a SmartPrice for every SKU and keeps it inside your margin floor, ceiling and MAP limits."],
+  ['How is a pricing engine different from a repricer?', "A basic repricer applies one move, such as 5% below the cheapest competitor, and changes the price. PriceLeap's engine applies rules per product group, checks every result against your margin floor and ceiling, and warns you about MAP first. You preview the SmartPrice, then your team decides whether to publish it."],
+  ['What data does the Pricing Engine need?', 'The engine needs the products you sell, the competitors you track and your product costs. Add products by pasting URLs, uploading a file or connecting a catalog, then let AI find competing products or assign them yourself. MAP and MSRP values sit on each product, and competitor prices refresh one to three times a day.'],
+  ['Can we control what the Pricing Engine recommends?', 'Yes. For each product group you set the price position against a benchmark, a margin floor and ceiling based on total cost, and which competitors count. PriceLeap alerts you to MAP and MSRP violations and warns you before a SmartPrice would break MAP. Nothing is published until someone on your team selects Publish price.'],
+  ['Can you see why the engine chose a price?', 'Yes. Each product page shows the active pricing rule, such as Beat cheapest by 5%, next to the SmartPrice, current price and gross margin. You can preview a SmartPrice before saving a rule. The Growth plan adds a decision engine with an audit trail, and the PriceLeap Agent answers plain-language questions about price moves.'],
+  ["How much does PriceLeap's pricing engine software cost?", 'PriceLeap costs $89, $159 or $299 a month, or $71, $127 or $239 a month billed annually. Starter includes a basic pricing rules engine with daily refresh. Growth adds advanced pricing rules, margin protection and a decision engine with audit trail, refreshed 2x daily. Scale refreshes 3x daily and covers up to 6,000 products a month.'],
+];
+const faqs = FQ.map(([q, a], i) => ({ q, a, open: i === 0, n: String(i + 1).padStart(2, '0') }));
+
+const site = 'https://priceleap.ai';
+const jsonLd = [
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: FQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: site + '/' },
+    { '@type': 'ListItem', position: 2, name: 'Product', item: site + '/product/' },
+    { '@type': 'ListItem', position: 3, name: 'Pricing Engine', item: site + '/product/pricing-engine' },
+  ] },
+];
+
+const gFloor = pct(27.10).toFixed(2), gCeil = pct(34.00).toFixed(2), gCeilR = (100 - pct(34.00)).toFixed(2), gCur = pct(29.99).toFixed(2), gSmart0 = pct(29.99).toFixed(2);
+---
+<PriceLeapLayout
+  title="Pricing Engine Software for Retail and Ecommerce Teams · PriceLeap"
+  description="PriceLeap's Pricing Engine turns competitor prices and your product costs into a SmartPrice recommendation for every SKU, inside your margin floor and ceiling."
+  jsonLd={jsonLd}
+>
+  <div class="pe" style="min-height:100vh;background:#FFFCF9;overflow-x:clip">
+
+    <!-- 01 HERO -->
+    <section style="position:relative;border-bottom:1px solid #EFE3DA;overflow:hidden">
+      <div aria-hidden="true" style="position:absolute;inset:0;background-image:linear-gradient(#F5ECE5 1px,transparent 1px),linear-gradient(90deg,#F5ECE5 1px,transparent 1px);background-size:56px 56px;-webkit-mask-image:radial-gradient(ellipse 65% 75% at 78% 40%,#000 10%,transparent 72%);mask-image:radial-gradient(ellipse 65% 75% at 78% 40%,#000 10%,transparent 72%);pointer-events:none"></div>
+      <div aria-hidden="true" style="position:absolute;right:-10%;top:-25%;width:720px;height:620px;background:radial-gradient(closest-side,rgba(247,99,30,.10),transparent);pointer-events:none"></div>
+      <div class="pe-hero" style="position:relative;max-width:1280px;margin:0 auto;padding:clamp(40px,6vw,84px) clamp(16px,4vw,40px) clamp(48px,6vw,80px);display:grid;gap:clamp(36px,4.5vw,64px);align-items:center">
+        <div style="min-width:0;display:flex;flex-direction:column;gap:22px">
+          <span style="display:inline-flex;align-items:center;gap:8px;font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#C2410C"><span style="width:7px;height:7px;border-radius:2px;background:#F7631E;transform:rotate(45deg)"></span>AI Pricing Engine</span>
+          <h1 style="margin:0;font-family:Geist,sans-serif;font-size:clamp(36px,5vw,64px);line-height:1.03;letter-spacing:-.045em;color:#1C130E;text-wrap:balance"><span style="font-weight:700">Pricing Engine Software</span><span style="font-weight:400"> for Retail and Ecommerce Teams</span></h1>
+          <p style="margin:0;max-width:580px;font-size:18px;line-height:1.65;color:#3A302A;text-wrap:pretty">PriceLeap's Pricing Engine turns competitor prices and your product costs into a SmartPrice recommendation for every SKU. It applies the rule you set for each product group and stays between your margin floor and ceiling.</p>
+          <p style="margin:0;max-width:580px;font-size:16px;line-height:1.6;color:#665A51">Your team reviews each SmartPrice, then publishes it or holds it for review.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+            <a href={R.demo} style="height:48px;padding:0 22px;display:inline-flex;align-items:center;border-radius:12px;background:linear-gradient(135deg,#F2421B 0%,#F7631E 50%,#FB8A2E 100%);color:#FFFFFF;font-family:Geist,sans-serif;font-weight:500;font-size:15px;box-shadow:0 12px 26px -12px rgba(247,99,30,.85)">Book a Demo</a>
+            <a href="#how" style="height:48px;padding:0 18px;display:inline-flex;align-items:center;border-radius:12px;border:1px solid #EFE3DA;background:#FFFFFF;color:#1C130E;font-family:Geist,sans-serif;font-weight:500;font-size:15px">How it sets a price →</a>
+          </div>
+        </div>
+
+        <div style="min-width:0;background:#FFFFFF;border:1px solid #EFE3DA;border-radius:22px;overflow:hidden;box-shadow:0 48px 90px -52px rgba(60,30,15,.45),0 0 0 6px rgba(255,255,255,.7)">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid #F5ECE5;background:#FFF9F4">
+            <span style="font-size:13.5px;font-weight:600;color:#1C130E">Pricing Engine · SKU 48201</span>
+            <span style="height:24px;padding:0 9px;display:flex;align-items:center;gap:6px;border-radius:6px;background:#EEF8F1;border:1px solid #BFE5CC;font-family:'Geist Mono',monospace;font-size:10px;letter-spacing:.06em;color:#1E7A3D"><span style="width:6px;height:6px;border-radius:50%;background:#1E7A3D"></span>WITHIN GUARDRAILS</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:#F5ECE5;border-bottom:1px solid #F5ECE5">
+            <div style="background:#FFFFFF;padding:16px"><div style="font-family:'Geist Mono',monospace;font-size:9.5px;letter-spacing:.08em;color:#7F7066">CURRENT PRICE</div><div style="margin-top:4px;font-family:Geist,sans-serif;font-size:28px;font-weight:600;letter-spacing:-.03em;color:#1C130E">$29.99</div></div>
+            <div style="background:#FFF9F4;padding:16px"><div style="font-family:'Geist Mono',monospace;font-size:9.5px;letter-spacing:.08em;color:#C2410C">SMARTPRICE</div><div style="margin-top:4px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap"><span style="font-family:Geist,sans-serif;font-size:28px;font-weight:600;letter-spacing:-.03em;color:#1C130E">$31.40</span><span style="font-family:'Geist Mono',monospace;font-size:11px;color:#1E7A3D">+$1.41</span></div></div>
+          </div>
+          <div style="padding:18px 16px 8px">
+            <div style="display:flex;justify-content:space-between;font-family:'Geist Mono',monospace;font-size:10px;letter-spacing:.06em;color:#7F7066"><span>GUARDRAILS</span><span>Active rule · <b style="color:#1C130E">Beat cheapest by 5%</b></span></div>
+            <div style="position:relative;margin:34px 6px 34px;height:10px;border-radius:10px;background:#F5ECE5">
+              <span style={`position:absolute;top:0;bottom:0;left:${gFloor}%;right:${gCeilR}%;border-radius:10px;background:linear-gradient(90deg,#FFE3CF,#FFD8BE)`}></span>
+              <span style={`position:absolute;top:-6px;bottom:-6px;left:${gFloor}%;width:2px;background:#1C130E`}></span>
+              <span style={`position:absolute;top:-6px;bottom:-6px;left:${gCeil}%;width:2px;background:#1C130E`}></span>
+              <span style={`position:absolute;top:22px;left:${gFloor}%;transform:translateX(-50%);white-space:nowrap;font-family:'Geist Mono',monospace;font-size:10px;color:#3A302A`}>Floor $27.10</span>
+              <span style={`position:absolute;top:22px;left:${gCeil}%;transform:translateX(-50%);white-space:nowrap;font-family:'Geist Mono',monospace;font-size:10px;color:#3A302A`}>Ceiling $34.00</span>
+              {compDots.map((c) => (<span aria-label={c.t} style={`position:absolute;top:50%;left:${c.x}%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:#FFFFFF;border:2px solid #7F7066`}></span>))}
+              <span style={`position:absolute;top:50%;left:${gCur}%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#FFFFFF;border:3px solid #7F7066`}></span>
+              <span data-pe-gsmart style={`position:absolute;top:50%;left:${gSmart0}%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#F7631E;border:3px solid #FFFFFF;box-shadow:0 0 0 1px #F7631E,0 6px 14px -4px rgba(247,99,30,.7);transition:left 1.4s cubic-bezier(.2,.7,.2,1)`}></span>
+              <span data-pe-gsmartlbl style={`position:absolute;bottom:20px;left:${gSmart0}%;transform:translateX(-50%);white-space:nowrap;height:20px;padding:0 7px;display:flex;align-items:center;border-radius:5px;background:#1C130E;font-family:'Geist Mono',monospace;font-size:10px;color:#FFFFFF;transition:left 1.4s cubic-bezier(.2,.7,.2,1)`}>SmartPrice</span>
+            </div>
+            <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:#665A51"><span style="display:flex;align-items:center;gap:6px"><span style="width:9px;height:9px;border-radius:50%;border:2px solid #7F7066"></span>Competitors</span><span style="display:flex;align-items:center;gap:6px"><span style="width:11px;height:11px;border-radius:50%;border:2.5px solid #7F7066"></span>Current</span><span style="display:flex;align-items:center;gap:6px"><span style="width:11px;height:11px;border-radius:50%;background:#F7631E"></span>SmartPrice</span></div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:#F5ECE5;border-top:1px solid #F5ECE5;margin-top:14px">
+            <div style="background:#FFFFFF;padding:12px 16px"><div style="font-family:'Geist Mono',monospace;font-size:9.5px;letter-spacing:.08em;color:#7F7066">MARGIN FLOOR</div><div style="margin-top:2px;font-family:Geist,sans-serif;font-size:17px;font-weight:600;color:#1C130E">$27.10</div></div>
+            <div style="background:#FFFFFF;padding:12px 16px"><div style="font-family:'Geist Mono',monospace;font-size:9.5px;letter-spacing:.08em;color:#7F7066">CEILING</div><div style="margin-top:2px;font-family:Geist,sans-serif;font-size:17px;font-weight:600;color:#1C130E">$34.00</div></div>
+            <div style="background:#FFFFFF;padding:12px 16px"><div style="font-family:'Geist Mono',monospace;font-size:9.5px;letter-spacing:.08em;color:#7F7066">MARKET RANK</div><div style="margin-top:2px;font-family:Geist,sans-serif;font-size:17px;font-weight:600;color:#1C130E">1/3</div></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 16px;border-top:1px solid #F5ECE5;background:#FFF9F4">
+            <button type="button" data-pe-pub style="height:42px;border-radius:11px;border:1px solid transparent;background:linear-gradient(135deg,#F2421B 0%,#F7631E 50%,#FB8A2E 100%);color:#FFFFFF;font-size:13.5px;font-weight:500;cursor:pointer;transition:all .3s">Publish price</button>
+            <button type="button" data-pe-hold style="height:42px;border-radius:11px;border:1px solid #EFE3DA;background:#FFFFFF;color:#1C130E;font-size:13.5px;font-weight:500;cursor:pointer;transition:all .3s">Hold for review</button>
+          </div>
+        </div>
+      </div>
+      <div class="pe-logos" style="position:relative;border-top:1px solid #EFE3DA;background:#FFFFFF;display:grid">
+        <div class="pe-logos-label" style="padding:20px clamp(16px,4vw,40px);display:flex;align-items:center;font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#665A51">Trusted by teams at</div>
+        <div style="overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)">
+          <div style="display:flex;width:max-content;animation:pe-marquee 32s linear infinite">
+            {logos.map((l) => (<div style={`flex:none;width:200px;height:76px;display:flex;align-items:center;justify-content:center;border-right:1px solid #F5ECE5;font-family:${l.f};font-size:21px;font-weight:${l.w};letter-spacing:${l.ls};color:#665A51`}>{l.t}</div>))}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 WHAT IS A PRICING ENGINE -->
+    <section style="border-bottom:1px solid #EFE3DA;background:#FFFFFF">
+      <div class="pe-split" style="max-width:1280px;margin:0 auto;padding:clamp(64px,8vw,112px) clamp(16px,4vw,40px);display:grid;gap:clamp(36px,5vw,72px);align-items:center">
+        <div data-reveal style="display:flex;flex-direction:column;gap:18px">
+          <span style="display:inline-flex;align-items:center;gap:8px;font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#C2410C"><span style="width:7px;height:7px;border-radius:2px;background:#F7631E"></span>The basics</span>
+          <h2 style="margin:0;font-family:Geist,sans-serif;font-size:clamp(30px,3.8vw,46px);line-height:1.06;letter-spacing:-.035em;color:#1C130E"><span style="font-weight:400">What is a </span><span style="font-weight:700">pricing engine?</span></h2>
+          <p style="margin:0;font-size:16.5px;line-height:1.7;color:#3A302A">A pricing engine is software that turns pricing inputs into a recommended price for each product. In retail and ecommerce, those inputs are competitor prices, your costs and the rules you set.</p>
+          <p style="margin:0;font-size:16.5px;line-height:1.7;color:#3A302A">B2B sales teams use a different kind, built into CPQ tools to calculate quotes. PriceLeap's engine is built for retail and ecommerce catalogs priced against competitors.</p>
+          <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px">
+            {basics.map((b) => (<span style="display:flex;gap:12px;font-size:15px;line-height:1.55;color:#1C130E"><span style="flex:none;margin-top:3px;width:18px;height:18px;border-radius:50%;background:#1C130E;color:#FFFFFF;font-size:9px;display:flex;align-items:center;justify-content:center">✓</span>{b}</span>))}
+          </div>
+        </div>
+        <div data-reveal style="min-width:0;position:relative;background:#FFF9F4;border:1px solid #EFE3DA;border-radius:22px;padding:clamp(18px,3vw,28px);overflow:hidden">
+          <div aria-hidden="true" style="position:absolute;inset:0;background-image:radial-gradient(#EFE3DA 1px,transparent 1px);background-size:18px 18px;-webkit-mask-image:radial-gradient(ellipse at 50% 50%,#000 30%,transparent 80%);mask-image:radial-gradient(ellipse at 50% 50%,#000 30%,transparent 80%)"></div>
+          <div class="pe-flow" style="position:relative;display:grid;gap:0;align-items:center">
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <span style="font-family:'Geist Mono',monospace;font-size:10px;letter-spacing:.1em;color:#7F7066">INPUTS</span>
+              {inputsData.map(([t, v], i) => (<div data-pe-input style={`background:#FFFFFF;border:1px solid ${i === 0 ? '#F7631E' : '#EFE3DA'};border-radius:13px;padding:11px 13px;display:flex;flex-direction:column;gap:2px;transition:border-color .3s;box-shadow:${i === 0 ? '0 10px 24px -16px rgba(247,99,30,.8)' : 'none'}`}><span style="font-size:13px;font-weight:600;color:#1C130E">{t}</span><span style="font-family:'Geist Mono',monospace;font-size:10.5px;color:#665A51">{v}</span></div>))}
+            </div>
+            <div class="pe-flowarrow" aria-hidden="true" style="display:flex;align-items:center;justify-content:center">
+              <svg width="56" height="20" viewBox="0 0 56 20" style="overflow:visible"><path d="M0,10 L56,10" fill="none" stroke="#E2D3C8" stroke-width="1.5"></path><path d="M0,10 L56,10" fill="none" stroke="#F7631E" stroke-width="1.5" stroke-dasharray="4 8" style="animation:pe-dash 1s linear infinite"></path></svg>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <span style="font-family:'Geist Mono',monospace;font-size:10px;letter-spacing:.1em;color:#7F7066">ENGINE</span>
+              <div style="background:#1C130E;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;color:#FFFFFF">
+                <span style="font-family:'Geist Mono',monospace;font-size:10px;letter-spacing:.08em;color:#FB8A2E">ACTIVE RULE</span>
+                <span style="font-size:14px;font-weight:600">Beat cheapest by 5%</span>
+                <span style="height:1px;background:rgba(255,255,255,.12)"></span>
+                {checksData.map(([t]) => (<span data-pe-check style="display:flex;align-items:center;gap:8px;font-size:12px;color:rgba(255,255,255,.5);transition:color .3s"><span data-pe-checkmk style="width:14px;height:14px;flex:none;border-radius:50%;border:1.5px solid rgba(255,255,255,.3);background:transparent;color:#1C130E;font-size:8px;display:flex;align-items:center;justify-content:center;transition:all .3s"></span>{t}</span>))}
+              </div>
+              <div data-pe-out style="background:#FFFFFF;border:1.5px solid #EFE3DA;border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;transition:border-color .4s"><span style="font-family:'Geist Mono',monospace;font-size:10px;letter-spacing:.08em;color:#C2410C">SMARTPRICE</span><span data-pe-outprice style="font-family:Geist,sans-serif;font-size:22px;font-weight:600;letter-spacing:-.02em;color:#1C130E;opacity:.25;transition:opacity .4s">$31.40</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 WHY BLANKET RULES COST MARGIN -->
+    <section style="border-bottom:1px solid #EFE3DA;background:#FFF9F4">
+      <div style="max-width:1280px;margin:0 auto;padding:clamp(64px,8vw,112px) clamp(16px,4vw,40px)">
+        <div data-reveal style="max-width:820px;display:flex;flex-direction:column;gap:16px">
+          <span style="display:inline-flex;align-items:center;gap:8px;font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#C2410C"><span style="width:7px;height:7px;border-radius:2px;background:#F7631E"></span>The problem</span>
+          <h2 style="margin:0;font-family:Geist,sans-serif;font-size:clamp(30px,3.8vw,46px);line-height:1.06;letter-spacing:-.035em;color:#1C130E;text-wrap:balance"><span style="font-weight:400">Why blanket repricing rules </span><span style="font-weight:700">cost you margin</span></h2>
+        </div>
+        <div data-reveal class="pe-three" style="margin-top:44px;border:1px solid #EFE3DA;border-radius:22px;overflow:hidden;background:#EFE3DA;display:grid;gap:1px">
+          <div style="background:#FFFFFF;display:flex;flex-direction:column">
+            <div style="height:150px;border-bottom:1px solid #F5ECE5;background:#FFFCF9;display:flex;align-items:center;justify-content:center;padding:20px">
+              <div style="width:min(100%,250px);display:flex;flex-direction:column;gap:8px">
+                <div style="display:flex;justify-content:space-between;font-family:'Geist Mono',monospace;font-size:10px;color:#7F7066"><span>YOUR COST</span><span>RIVAL −2%</span></div>
+                <div style="position:relative;height:10px;border-radius:10px;background:#F5ECE5"><span data-pe-m1 style="position:absolute;left:0;top:0;bottom:0;width:50%;border-radius:10px;background:#1C130E;transition:width .8s ease"></span><span style="position:absolute;left:62%;top:-5px;bottom:-5px;width:2px;background:#B42318"></span></div>
+                <span data-pe-m1label style="font-family:'Geist Mono',monospace;font-size:10.5px;color:#B42318">price above cost</span>
+              </div>
+            </div>
+            <div style="padding:24px;display:flex;gap:14px"><span style="font-family:'Geist Mono',monospace;font-size:12px;color:#C2410C">01</span><p style="margin:0;font-size:15.5px;line-height:1.6;color:#1C130E">A rule with no floor matches the market, not your costs. Undercutting by 2% wins the comparison and gives away margin on products nobody was shopping on price.</p></div>
+          </div>
+          <div style="background:#FFFFFF;display:flex;flex-direction:column">
+            <div style="height:150px;border-bottom:1px solid #F5ECE5;background:#FFFCF9;display:flex;align-items:center;justify-content:center;padding:20px">
+              <div style="width:min(100%,250px);display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                <span style="padding:10px;border-radius:10px;border:1px solid #EFE3DA;background:#FFFFFF;display:flex;flex-direction:column;gap:4px"><span style="font-family:'Geist Mono',monospace;font-size:9.5px;color:#7F7066">FLAGSHIP</span><span style="font-size:12.5px;font-weight:600;color:#1C130E">−2%</span></span>
+                <span style="padding:10px;border-radius:10px;border:1px solid #EFE3DA;background:#FFFFFF;display:flex;flex-direction:column;gap:4px"><span style="font-family:'Geist Mono',monospace;font-size:9.5px;color:#7F7066">CLEARANCE</span><span style="font-size:12.5px;font-weight:600;color:#1C130E">−2%</span></span>
+                <span style="grid-column:1 / -1;text-align:center;font-family:'Geist Mono',monospace;font-size:10.5px;color:#B42318">same rule · different jobs</span>
+              </div>
+            </div>
+            <div style="padding:24px;display:flex;gap:14px"><span style="font-family:'Geist Mono',monospace;font-size:12px;color:#C2410C">02</span><p style="margin:0;font-size:15.5px;line-height:1.6;color:#1C130E">One rule for the whole catalog treats a flagship and a clearance item the same. Different product groups need different positions and different limits.</p></div>
+          </div>
+          <div style="background:#FFFFFF;display:flex;flex-direction:column">
+            <div style="height:150px;border-bottom:1px solid #F5ECE5;background:#FFFCF9;display:flex;align-items:center;justify-content:center;padding:20px">
+              <div style="width:min(100%,250px);display:flex;flex-direction:column;gap:6px">
+                <div style="display:grid;grid-template-columns:1fr auto;gap:8px;padding:7px 10px;border-radius:8px;border:1px solid #EFE3DA;background:#FFFFFF;font-size:12px"><span style="color:#665A51">Sheet · Mon 09:00</span><span style="font-family:'Geist Mono',monospace;color:#7F7066;text-decoration:line-through">$33.05</span></div>
+                <div style="display:grid;grid-template-columns:1fr auto;gap:8px;padding:7px 10px;border-radius:8px;border:1px solid #FFD8BE;background:#FFF9F4;font-size:12px"><span style="color:#1C130E">Rival now</span><span data-pe-m3 style="padding:0 4px;border-radius:4px;font-family:'Geist Mono',monospace;color:#C2410C;animation:pe-flash 1.2s ease">$31.90</span></div>
+                <span style="font-family:'Geist Mono',monospace;font-size:10.5px;color:#B42318">gap moved before review</span>
+              </div>
+            </div>
+            <div style="padding:24px;display:flex;gap:14px"><span style="font-family:'Geist Mono',monospace;font-size:12px;color:#C2410C">03</span><p style="margin:0;font-size:15.5px;line-height:1.6;color:#1C130E">Competitor prices change between reviews. When someone finally checks a spreadsheet, the gap the rule was built on has already moved.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 REPRICER VS ENGINE -->
+    <section style="border-bottom:1px solid #EFE3DA;background:#FFFFFF">
+      <div style="max-width:1280px;margin:0 auto;padding:clamp(64px,8vw,112px) clamp(16px,4vw,40px)">
+        <div data-reveal style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:16px">
+          <span style="display:inline-flex;align-items:center;gap:8px;font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#C2410C"><span style="width:7px;height:7px;border-radius:2px;background:#F7631E"></span>Compare</span>
+          <h2 style="margin:0;font-family:Geist,sans-serif;font-size:clamp(30px,3.8vw,46px);line-height:1.06;letter-spacing:-.035em;color:#1C130E;max-width:820px;text-wrap:balance"><span style="font-weight:400">How is a pricing engine different from </span><span style="font-weight:700">a repricer?</span></h2>
+          <p style="margin:0;max-width:680px;font-size:16.5px;line-height:1.65;color:#3A302A">A repricer applies one move everywhere. A pricing engine applies the right rule to each product group and checks the result before anyone publishes it.</p>
+        </div>
+        <div data-reveal style="margin-top:44px;border:1px solid #EFE3DA;border-radius:22px;overflow:hidden;background:#FFFFFF">
+          <div style="overflow-x:auto">
+            <div style="min-width:640px">
+              <div style="display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr) minmax(0,1.3fr);background:#FFF9F4;border-bottom:1px solid #EFE3DA">
+                <span style="padding:14px 20px"></span>
+                <span style="padding:14px 20px;font-family:Geist,sans-serif;font-size:15px;font-weight:600;color:#665A51">Basic repricer</span>
+                <span style="padding:14px 20px;display:flex;align-items:center;gap:8px;font-family:Geist,sans-serif;font-size:15px;font-weight:600;color:#1C130E;background:#FFF4EC;border-left:1px solid #FFD8BE"><span style="width:8px;height:8px;border-radius:2px;background:#F7631E;transform:rotate(45deg)"></span>PriceLeap Pricing Engine</span>
+              </div>
+              {cmp.map((r) => (
+                <div style={`display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr) minmax(0,1.3fr);border-bottom:${r.bb}`}>
+                  <span style="padding:16px 20px;font-size:14px;font-weight:600;color:#1C130E">{r.k}</span>
+                  <span style="padding:16px 20px;display:flex;gap:10px;font-size:14px;line-height:1.5;color:#665A51"><span style="flex:none;color:#B9A99C">—</span>{r.a}</span>
+                  <span style="padding:16px 20px;display:flex;gap:10px;font-size:14px;line-height:1.5;color:#1C130E;background:#FFFCF9;border-left:1px solid #FFD8BE"><span style="flex:none;margin-top:2px;width:16px;height:16px;border-radius:50%;background:#1C130E;color:#FFFFFF;font-size:8px;display:flex;align-items:center;justify-content:center">✓</span>{r.b}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+        <div data-reveal class="pe-code" style="margin-top:16px;display:grid;gap:12px">
+          <div style="border:1px solid #EFE3DA;border-radius:18px;overflow:hidden;background:#FFFFFF">
+            <div style="padding:12px 16px;border-bottom:1px solid #F5ECE5;display:flex;justify-content:space-between;align-items:center;font-family:'Geist Mono',monospace;font-size:10.5px;letter-spacing:.08em;color:#B42318"><span>RULE WITHOUT GUARDRAILS</span><span style="color:#7F7066">repricer.py</span></div>
+            <div style="margin:0;padding:18px 16px;background:#FFFCF9;font-family:'Geist Mono',monospace;font-size:13px;line-height:1.7;color:#1C130E;display:flex;flex-direction:column"><span><span style="color:#C2410C">if</span> comp_min &lt; price:</span><span style="padding-left:28px">price = comp_min - <span style="color:#B42318">0.02</span></span></div>
+            <div style="padding:12px 16px;border-top:1px solid #F5ECE5;font-size:13.5px;color:#665A51">Same move on every SKU, no margin check.</div>
+          </div>
+          <div style="border:1px solid #1C130E;border-radius:18px;overflow:hidden;background:#FFFFFF">
+            <div style="padding:12px 16px;border-bottom:1px solid #F5ECE5;display:flex;justify-content:space-between;align-items:center;font-family:'Geist Mono',monospace;font-size:10.5px;letter-spacing:.08em;color:#1E7A3D"><span>PRICELEAP RULE WITH GUARDRAILS</span><span style="color:#7F7066">group · Headphones</span></div>
+            <div style="padding:16px;display:flex;flex-wrap:wrap;gap:8px">
+              <span style="height:30px;padding:0 11px;display:flex;align-items:center;border-radius:8px;background:#1C130E;color:#FFFFFF;font-size:12.5px">Rule: Beat cheapest by 5%</span>
+              <span style="height:30px;padding:0 11px;display:flex;align-items:center;border-radius:8px;border:1px solid #EFE3DA;font-family:'Geist Mono',monospace;font-size:12px;color:#1C130E">Floor $27.10</span>
+              <span style="height:30px;padding:0 11px;display:flex;align-items:center;border-radius:8px;border:1px solid #EFE3DA;font-family:'Geist Mono',monospace;font-size:12px;color:#1C130E">Ceiling $34.00</span>
+            </div>
+            <div style="padding:12px 16px;border-top:1px solid #F5ECE5;display:flex;justify-content:space-between;align-items:center;background:#FFF9F4"><span style="font-size:13.5px;color:#665A51">Result</span><span style="font-family:Geist,sans-serif;font-size:20px;font-weight:600;color:#1C130E">SmartPrice $31.40</span></div>
+          </div>
+        </div>
+        <p data-reveal style="margin:20px 0 0;text-align:center;font-size:15px;line-height:1.6;color:#3A302A"><b style="color:#1C130E">Already running rule-based repricing?</b> Your rules carry over. Each one gets a product group, a competitor set and margin limits.</p>
+      </div>
+    </section>
+
+    <!-- 05 HOW IT SETS A PRICE -->
+    <section id="how" style="border-bottom:1px solid #EFE3DA;background:#FFF9F4">
+      <div style="max-width:1280px;margin:0 auto;padding:clamp(64px,8vw,112px) clamp(16px,4vw,40px)">
+        <div data-reveal style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:16px">
+          <span style="display:inline-flex;align-items:center;gap:8px;font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#C2410C"><span style="width:7px;height:7px;border-radius:2px;background:#F7631E"></span>How it works</span>
+          <h2 style="margin:0;font-family:Geist,sans-serif;font-size:clamp(30px,3.8vw,46px);line-height:1.06;letter-spacing:-.035em;color:#1C130E;text-wrap:balance"><span style="font-weight:400">How the Pricing Engine </span><span style="font-weight:700">sets a price</span></h2>
+        </div>
+
+        <div data-reveal style="margin-top:44px;display:flex;justify-content:center">
+          <div style="display:flex;align-items:center;gap:0;flex-wrap:nowrap;max-width:100%;overflow-x:auto">
+            {stepNav.map((n) => (
+              <span style="display:flex;align-items:center"><a href={n.href} style="display:flex;align-items:center;gap:10px;padding:8px 12px;color:#1C130E;white-space:nowrap"><span style="width:30px;height:30px;border-radius:50%;background:#1C130E;color:#FFFFFF;font-family:'Geist Mono',monospace;font-size:11px;display:flex;align-items:center;justify-content:center">{n.n}</span><span style="font-size:14px;font-weight:500">{n.t}</span></a><span style={`display:${n.sepD};width:40px;height:1px;background:repeating-linear-gradient(90deg,#E2D3C8 0 4px,transparent 4px 8px)`}></span></span>
+            ))}
+          </div>
+        </div>
+
+        <div id="step1" data-reveal class="pe-stepgrid" style="margin-top:48px;display:grid;gap:clamp(24px,4vw,56px);align-items:center">
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <span style="font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.1em;color:#C2410C">STEP 01</span>
+            <h3 style="margin:0;font-family:Geist,sans-serif;font-size:clamp(24px,2.6vw,32px);font-weight:600;letter-spacing:-.03em;color:#1C130E">Add products and competitors</h3>
+            <p style="margin:0;font-size:16px;line-height:1.65;color:#3A302A">Add products by pasting URLs, uploading a file or connecting your catalog. Let AI find competing products for each product group, or assign competitors yourself.</p>
+            <p style="margin:0;font-size:16px;line-height:1.65;color:#3A302A">Product cost, add-on cost, MAP and MSRP sit on each product. Competitor prices refresh 1x, 2x or 3x daily depending on your plan, and you can fetch fresh prices on demand.</p>
+          </div>
+          <div style="min-width:0;background:#FFFFFF;border:1px solid #EFE3DA;border-radius:20px;overflow:hidden;box-shadow:0 40px 80px -52px rgba(60,30,15,.42)">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #F5ECE5;background:#FFF9F4"><span style="font-size:13.5px;font-weight:600;color:#1C130E">Engine inputs</span><span style="display:flex;align-items:center;gap:6px;font-family:'Geist Mono',monospace;font-size:10.5px;color:#7F7066"><span style="width:6px;height:6px;border-radius:50%;background:#F7631E;animation:pe-pulse 1.6s infinite"></span>SYNCING</span></div>
+            {inRows.map((r) => (
+              <div data-pe-inrow class="pe-incols" style={`display:grid;gap:12px;align-items:center;padding:13px 16px;border-bottom:${r.bb};background:${r.bg};transition:background .4s`}>
+                <span style="display:flex;align-items:center;gap:10px;min-width:0"><span data-pe-inico style={`width:30px;height:30px;flex:none;border-radius:9px;background:${r.ib};border:1px solid ${r.ibc};color:${r.ic};display:flex;align-items:center;justify-content:center;transition:all .3s`}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d={r.ico}></path></svg></span><span style="font-size:13.5px;font-weight:600;color:#1C130E">{r.t}</span></span>
+                <span class="pe-src" style="font-size:12.5px;line-height:1.45;color:#665A51">{r.s}</span>
+                <span data-pe-infreq style={`justify-self:end;text-align:right;font-family:'Geist Mono',monospace;font-size:10.5px;color:${r.fc}`}>{r.f}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div id="step2" data-reveal class="pe-stepgridR" style="margin-top:72px;display:grid;gap:clamp(24px,4vw,56px);align-items:center">
+          <figure class="pe-s2fig" style="margin:0 auto;min-width:0;width:100%;max-width:640px"><div style="background:#FFFFFF;border:1px solid #EFE3DA;border-radius:20px;overflow:hidden;box-shadow:0 40px 80px -52px rgba(60,30,15,.42)">
+            <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #F5ECE5;background:#FFF9F4"><span style="display:flex;gap:5px"><span style="width:9px;height:9px;border-radius:50%;background:#EFE3DA"></span><span style="width:9px;height:9px;border-radius:50%;background:#EFE3DA"></span><span style="width:9px;height:9px;border-radius:50%;background:#EFE3DA"></span></span><span style="font-family:'Geist Mono',monospace;font-size:10.5px;color:#7F7066">Dynamic Pricing · rule builder</span><span style="margin-left:auto;font-family:'Geist Mono',monospace;font-size:10px;color:#7F7066">GROUP LEVEL</span></div>
+            <div style="position:relative">
+              <img src="/assets/pe-rule-builder.png" alt="PriceLeap Dynamic Pricing rule builder with price gap, margin floor and ceiling, competitor selection and alert settings" width="619" height="322" style="display:block;width:100%;height:auto" />
+              <span aria-hidden="true" data-pe-rb style="position:absolute;left:2%;right:2%;top:2%;height:44%;border-radius:12px;border:2px solid #F7631E;box-shadow:0 0 0 6px rgba(247,99,30,.12);transition:top .6s cubic-bezier(.2,.7,.2,1),height .6s;pointer-events:none"></span>
+            </div>
+            <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 16px;border-top:1px solid #F5ECE5;background:#FFF9F4">
+              <div><div style="font-family:'Geist Mono',monospace;font-size:9.5px;letter-spacing:.08em;color:#7F7066">PREVIEW · SKU 48201 · CHEAPEST $33.05</div><div data-pe-pvnote style="margin-top:3px;font-size:12.5px;color:#1E7A3D">Within floor and ceiling</div></div>
+              <span data-pe-pvprice style="font-family:Geist,sans-serif;font-size:24px;font-weight:600;letter-spacing:-.02em;color:#1C130E;animation:pe-pop .35s ease">$31.40</span>
+            </div>
+          </div><figcaption style="margin-top:12px;display:flex;align-items:center;gap:8px;font-size:13.5px;color:#665A51"><span style="width:6px;height:6px;flex:none;border-radius:2px;background:#F7631E;transform:rotate(45deg)"></span>Set a price position and margin limits to get SmartPrice recommendations for a product group.</figcaption></figure>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <span style="font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.1em;color:#C2410C">STEP 02</span>
+            <h3 style="margin:0;font-family:Geist,sans-serif;font-size:clamp(24px,2.6vw,32px);font-weight:600;letter-spacing:-.03em;color:#1C130E">Set the rule for each product group</h3>
+            <p style="margin:0;font-size:16px;line-height:1.65;color:#3A302A">Choose a position against a benchmark, such as 5% below the cheapest competitor, or equal to it. Then set the margin floor and ceiling based on total cost.</p>
+            <p style="margin:0;font-size:16px;line-height:1.65;color:#3A302A">Preview the SmartPrice on a product before you save the rule.</p>
+          </div>
+        </div>
+
+        <div id="step3" data-reveal class="pe-stepgrid" style="margin-top:72px;display:grid;gap:clamp(24px,4vw,56px);align-items:center">
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <span style="font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.1em;color:#C2410C">STEP 03</span>
+            <h3 style="margin:0;font-family:Geist,sans-serif;font-size:clamp(24px,2.6vw,32px);font-weight:600;letter-spacing:-.03em;color:#1C130E">Review, then publish</h3>
+            <p style="margin:0;font-size:16px;line-height:1.65;color:#3A302A">Each product shows its SmartPrice next to your current price, market rank and gross margin. Publish the price or hold it for review.</p>
+            <p style="margin:0;font-size:16px;line-height:1.65;color:#3A302A">Alerts flag what needs attention first, such as a competitor price drop, a competitor out of stock or a MAP violation.</p>
+          </div>
+          <div style="min-width:0;display:flex;flex-direction:column;gap:12px">
+            <figure style="margin:0"><div style="background:#FFFFFF;border:1px solid #EFE3DA;border-radius:16px;overflow:hidden;box-shadow:0 30px 60px -44px rgba(60,30,15,.4)">
+              <div style="position:relative;overflow-x:auto"><div style="position:relative;min-width:640px">
+                <img src="/assets/pe-smartprice-kpis.png" alt="PriceLeap product KPI cards: your price, SmartPrice, market rank, gross margin and tracking frequency" width="1371" height="88" style="display:block;width:100%;height:auto" />
+                <span aria-hidden="true" data-pe-kpi style="position:absolute;top:4%;bottom:4%;left:0.2%;width:19.6%;border-radius:10px;border:2px solid #F7631E;box-shadow:0 0 0 5px rgba(247,99,30,.12);transition:left .6s cubic-bezier(.2,.7,.2,1);pointer-events:none"></span>
+              </div></div></div>
+              <figcaption style="margin-top:8px;font-family:'Geist Mono',monospace;font-size:10.5px;color:#7F7066">SmartPrice beside your price, market rank and gross margin</figcaption></figure>
+            <div style="background:#FFFFFF;border:1px solid #EFE3DA;border-radius:18px;overflow:hidden;box-shadow:0 40px 80px -52px rgba(60,30,15,.42)">
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid #F5ECE5;background:#FFF9F4"><span style="font-family:'Geist Mono',monospace;font-size:10.5px;letter-spacing:.1em;color:#1C130E">ALERTS FOR THIS PRODUCT</span><span style="height:22px;padding:0 8px;display:flex;align-items:center;border-radius:6px;border:1px solid #EFE3DA;font-family:'Geist Mono',monospace;font-size:9.5px;color:#7F7066">GROUP LEVEL</span></div>
+              {queue.map((q) => (
+                <div data-pe-queue style={`display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 16px;border-bottom:${q.bb};background:${q.bg};transition:background .4s`}>
+                  <span style={`width:28px;height:28px;border-radius:8px;background:${q.ib};border:1px solid ${q.ibc};color:${q.ic};font-size:12px;display:flex;align-items:center;justify-content:center`}>{q.mk}</span>
+                  <span style="min-width:0"><span style="display:block;font-size:13.5px;font-weight:600;color:#1C130E">{q.t}</span><span style="display:block;font-size:12px;color:#665A51">{q.d}</span></span>
+                  <span style="font-family:'Geist Mono',monospace;font-size:10.5px;color:#7F7066">{q.time}</span>
+                </div>
+              ))}
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 16px;border-top:1px solid #F5ECE5">
+                <button type="button" data-pe-pub style="height:40px;border-radius:10px;border:1px solid transparent;background:linear-gradient(135deg,#F2421B 0%,#F7631E 50%,#FB8A2E 100%);color:#FFFFFF;font-size:13px;font-weight:500;cursor:pointer;transition:all .3s">Publish price</button>
+                <button type="button" data-pe-hold style="height:40px;border-radius:10px;border:1px solid #EFE3DA;background:#FFFFFF;color:#1C130E;font-size:13px;font-weight:500;cursor:pointer;transition:all .3s">Hold for review</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p data-reveal style="margin:56px auto 0;max-width:820px;text-align:center;padding:14px 20px;border-radius:14px;background:#FFFFFF;border:1px solid #F5ECE5;font-size:15px;line-height:1.6;color:#3A302A">The Pricing Engine sits next to the <a href={R.pde} style="font-weight:600">Pricing Decision Engine</a>, <a href={R.pred} style="font-weight:600">Predictive Pricing</a> and <a href={R.opt} style="font-weight:600">Price Optimization</a>. <a href={R.margin} style="font-weight:600">Margin Protection</a> sets the limits they all work inside.</p>
+      </div>
+    </section>
+
+    <!-- 06 GUARDRAILS -->
+    <section style="border-bottom:1px solid #EFE3DA;background:#FFFFFF">
+      <div class="pe-split" style="max-width:1280px;margin:0 auto;padding:clamp(64px,8vw,112px) clamp(16px,4vw,40px);display:grid;gap:clamp(36px,5vw,72px);align-items:start">
+        <div data-reveal class="pe-sticky" style="top:96px;display:flex;flex-direction:column;gap:18px">
+          <span style="display:inline-flex;align-items:center;gap:8px;font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#C2410C"><span style="width:7px;height:7px;border-radius:2px;background:#F7631E"></span>Guardrails</span>
+          <h2 style="margin:0;font-family:Geist,sans-serif;font-size:clamp(30px,3.8vw,46px);line-height:1.06;letter-spacing:-.035em;color:#1C130E;text-wrap:balance"><span style="font-weight:700">Guardrails</span><span style="font-weight:400"> your pricing team controls</span></h2>
+          <p style="margin:0;font-size:16.5px;line-height:1.7;color:#3A302A">Pricing managers set guardrails per product group in the Dynamic Pricing rule builder. A SmartPrice can't fall outside them.</p>
+          <div style="display:flex;flex-direction:column;border:1px solid #EFE3DA;border-radius:16px;overflow:hidden">
+            {guards.map((g) => (<div style={`display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;align-items:center;padding:13px 16px;border-bottom:${g.bb};font-size:14.5px;line-height:1.5;color:#1C130E`}><span style="font-family:'Geist Mono',monospace;font-size:11px;color:#C2410C">{g.n}</span>{g.t}</div>))}
+          </div>
+          <span style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;color:#3A302A">Price alerts reach your team by <span style="height:26px;padding:0 9px;display:flex;align-items:center;border-radius:7px;border:1px solid #EFE3DA;font-size:12.5px">Email</span><span style="height:26px;padding:0 9px;display:flex;align-items:center;border-radius:7px;border:1px solid #EFE3DA;font-size:12.5px">Slack</span><span style="height:26px;padding:0 9px;display:flex;align-items:center;border-radius:7px;border:1px solid #EFE3DA;font-size:12.5px">In-app</span></span>
+        </div>
+        <div data-reveal style="min-width:0;display:flex;flex-direction:column;gap:20px">
+          <figure style="margin:0 auto;width:100%;max-width:560px"><div style="background:#FFFFFF;border:1px solid #EFE3DA;border-radius:20px;overflow:hidden;box-shadow:0 40px 80px -52px rgba(60,30,15,.42)">
+            <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #F5ECE5;background:#FFF9F4"><span style="display:flex;gap:5px"><span style="width:9px;height:9px;border-radius:50%;background:#EFE3DA"></span><span style="width:9px;height:9px;border-radius:50%;background:#EFE3DA"></span><span style="width:9px;height:9px;border-radius:50%;background:#EFE3DA"></span></span><span style="font-family:'Geist Mono',monospace;font-size:10.5px;color:#7F7066">Dynamic Pricing · alerts</span><span style="margin-left:auto;font-family:'Geist Mono',monospace;font-size:10px;color:#7F7066">4 ACTIVE</span></div>
+            <div style="position:relative;padding:12px;background:#FFFCF9">
+              <img src="/assets/pe-map-msrp-alerts.png" alt="PriceLeap Dynamic Pricing settings with MAP, MSRP and SmartPrice MAP warning alerts" width="515" height="383" style="display:block;width:100%;height:auto;border-radius:10px" />
+              <span aria-hidden="true" data-pe-al style="position:absolute;left:12px;right:12px;top:calc(12px + 0%);height:27%;border-radius:12px;border:2px solid #F7631E;box-shadow:0 0 0 6px rgba(247,99,30,.12);transition:top .6s cubic-bezier(.2,.7,.2,1),height .6s;pointer-events:none"></span>
+            </div></div><figcaption style="margin-top:12px;display:flex;align-items:center;gap:8px;font-size:13.5px;color:#665A51"><span style="width:6px;height:6px;flex:none;border-radius:2px;background:#F7631E;transform:rotate(45deg)"></span>Get warned before a recommended price would break MAP.</figcaption></figure>
+          <figure class="pe-arfig" style="margin:0;width:min(100%,420px)"><div style="background:#FFFFFF;border:1px solid #EFE3DA;border-radius:20px;overflow:hidden;box-shadow:0 40px 80px -52px rgba(60,30,15,.42)">
+            <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #F5ECE5;background:#FFF9F4"><span style="display:flex;gap:5px"><span style="width:9px;height:9px;border-radius:50%;background:#EFE3DA"></span><span style="width:9px;height:9px;border-radius:50%;background:#EFE3DA"></span><span style="width:9px;height:9px;border-radius:50%;background:#EFE3DA"></span></span><span style="font-family:'Geist Mono',monospace;font-size:10.5px;color:#7F7066">Product detail · SKU 48201</span><span style="margin-left:auto;font-family:'Geist Mono',monospace;font-size:10px;color:#7F7066">RULE + ALERTS</span></div>
+            <div style="padding:12px;background:#FFFCF9"><img src="/assets/pe-active-rule-alerts.png" alt="PriceLeap product detail showing the active pricing rule and product alerts for a SKU" width="408" height="234" style="display:block;width:100%;height:auto;border-radius:10px" /></div>
+          </div><figcaption style="margin-top:12px;display:flex;align-items:center;gap:8px;font-size:13.5px;color:#665A51"><span style="width:6px;height:6px;flex:none;border-radius:2px;background:#F7631E;transform:rotate(45deg)"></span>The active rule and alerts sit on every product page.</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07 EXPLAINABILITY -->
+    <section style="border-bottom:1px solid #EFE3DA;background:#FFF9F4">
+      <div class="pe-splitR" style="max-width:1280px;margin:0 auto;padding:clamp(64px,8vw,112px) clamp(16px,4vw,40px);display:grid;gap:clamp(36px,5vw,72px);align-items:center">
+        <div data-reveal class="pe-s7panel" style="min-width:0;background:#FFFFFF;border:1px solid #EFE3DA;border-radius:20px;overflow:hidden;box-shadow:0 40px 80px -52px rgba(60,30,15,.42)">
+          <div style="padding:14px 16px;border-bottom:1px solid #F5ECE5;display:flex;justify-content:space-between;align-items:center;background:#FFF9F4"><span style="font-family:'Geist Mono',monospace;font-size:10.5px;letter-spacing:.1em;color:#1C130E">ACTIVE PRICING RULE</span><span style="height:22px;padding:0 8px;display:flex;align-items:center;border-radius:6px;border:1px solid #EFE3DA;font-family:'Geist Mono',monospace;font-size:9.5px;color:#7F7066">GROUP LEVEL</span></div>
+          <div style="padding:16px;display:flex;flex-direction:column;gap:12px">
+            <div style="padding:12px 14px;border-radius:12px;background:#FFF4EC;border:1px solid #FFD8BE;display:flex;gap:10px;align-items:flex-start"><span style="width:18px;height:18px;flex:none;margin-top:1px;border-radius:50%;border:1.5px solid #C2410C;color:#C2410C;font-size:10px;display:flex;align-items:center;justify-content:center">i</span><span><span style="display:block;font-size:14.5px;font-weight:600;color:#C2410C">Beat cheapest by 5%</span><span style="display:block;font-size:12.5px;color:#665A51">Multi · max · group level</span></span></div>
+            <div style="display:flex;flex-direction:column">
+              {why.map((y) => (
+                <div data-pe-why style={`position:relative;display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 0;opacity:${y.o};transition:opacity .4s`}>
+                  <span aria-hidden="true" style={`display:${y.lineD};position:absolute;left:12px;top:32px;bottom:-9px;width:2px;background:#F5ECE5`}></span>
+                  <span data-pe-whynode style={`position:relative;width:26px;height:26px;border-radius:50%;background:${y.nb};border:1.5px solid ${y.nbc};color:${y.nc};font-family:'Geist Mono',monospace;font-size:10px;display:flex;align-items:center;justify-content:center;transition:all .3s`}>{y.mk}</span>
+                  <span style="font-size:13.5px;color:#1C130E">{y.t}</span>
+                  <span style={`font-family:'Geist Mono',monospace;font-size:12.5px;color:${y.vc}`}>{y.v}</span>
+                </div>
+              ))}
+            </div>
+            <span style="align-self:flex-start;height:40px;padding:0 16px;display:flex;align-items:center;border-radius:10px;border:1px solid #EFE3DA;font-size:13.5px;color:#1C130E">Edit rule</span>
+          </div>
+          <div style="padding:14px 16px;border-top:1px solid #F5ECE5;background:#FFFCF9;display:flex;flex-direction:column;gap:10px">
+            <span style="font-family:'Geist Mono',monospace;font-size:10px;letter-spacing:.1em;color:#7F7066">PRICELEAP AGENT</span>
+            <div style="align-self:flex-end;max-width:90%;padding:10px 12px;border-radius:12px 12px 4px 12px;background:#1C130E;color:#FFFFFF;font-size:13px"><span data-pe-agentq></span><span data-pe-caret style="display:inline-block;width:1.5px;height:13px;margin-left:2px;vertical-align:-2px;background:#FFFFFF;animation:pe-blink 1s steps(1) infinite"></span></div>
+            <div data-pe-ans style="display:none;max-width:92%;padding:10px 12px;border-radius:12px 12px 12px 4px;background:#FFFFFF;border:1px solid #EFE3DA;font-size:13px;line-height:1.5;color:#1C130E;animation:pe-in .35s ease">Earbuds Pro 2 dropped most: Rival B cut <b>−12%</b> on Tuesday. Your SmartPrice stays at the $27.10 floor.</div>
+          </div>
+        </div>
+        <div data-reveal style="display:flex;flex-direction:column;gap:18px">
+          <span style="display:inline-flex;align-items:center;gap:8px;font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#C2410C"><span style="width:7px;height:7px;border-radius:2px;background:#F7631E"></span>Explainability</span>
+          <h2 style="margin:0;font-family:Geist,sans-serif;font-size:clamp(30px,3.8vw,46px);line-height:1.06;letter-spacing:-.035em;color:#1C130E;text-wrap:balance"><span style="font-weight:400">Can you see </span><span style="font-weight:700">why the engine chose a price?</span></h2>
+          <p style="margin:0;font-size:16.5px;line-height:1.7;color:#3A302A">Every product page shows the active rule next to the SmartPrice. A category manager can see which position, benchmark and limits produced the number.</p>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <span style="display:flex;gap:12px;font-size:15.5px;line-height:1.6;color:#3A302A"><span style="flex:none;margin-top:4px;width:18px;height:18px;border-radius:50%;background:#1C130E;color:#FFFFFF;font-size:9px;display:flex;align-items:center;justify-content:center">✓</span>The Growth plan adds a decision engine with an audit trail.</span>
+            <span style="display:flex;gap:12px;font-size:15.5px;line-height:1.6;color:#3A302A"><span style="flex:none;margin-top:4px;width:18px;height:18px;border-radius:50%;background:#1C130E;color:#FFFFFF;font-size:9px;display:flex;align-items:center;justify-content:center">✓</span>The PriceLeap Agent answers plain-language questions, for example "which prices dropped most this week."</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 08 RESULTS -->
+    <section style="border-bottom:1px solid #EFE3DA;background:#FFFFFF">
+      <div style="max-width:1280px;margin:0 auto;padding:clamp(64px,8vw,112px) clamp(16px,4vw,40px)">
+        <div data-reveal style="display:flex;flex-direction:column;gap:16px">
+          <span style="display:inline-flex;align-items:center;gap:8px;font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#C2410C"><span style="width:7px;height:7px;border-radius:2px;background:#F7631E"></span>Proof · hidden until real proof exists</span>
+          <h2 style="margin:0;font-family:Geist,sans-serif;font-size:clamp(30px,3.8vw,46px);line-height:1.06;letter-spacing:-.035em;color:#1C130E;max-width:820px;text-wrap:balance"><span style="font-weight:400">Results from teams using </span><span style="font-weight:700">the Pricing Engine</span></h2>
+        </div>
+        <div data-reveal class="pe-outcols" style="margin-top:40px;display:grid;gap:12px">
+          <div style="border:1px dashed #E2D3C8;border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:8px"><span style="font-family:Geist,sans-serif;font-size:48px;font-weight:600;letter-spacing:-.05em;color:#1C130E">[X%]</span><span style="font-size:14px;line-height:1.55;color:#665A51">Gross margin change after moving from manual repricing to PriceLeap, with customer and period</span></div>
+          <div style="border:1px dashed #E2D3C8;border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:8px"><span style="font-family:Geist,sans-serif;font-size:48px;font-weight:600;letter-spacing:-.05em;color:#1C130E">[X%]</span><span style="font-size:14px;line-height:1.55;color:#665A51">Of catalog priced with SmartPrice within the first quarter</span></div>
+          <figure class="pe-quote" style="margin:0;border:1px dashed #E2D3C8;border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:16px;background:#FFF9F4">
+            <blockquote style="margin:0;font-family:Geist,sans-serif;font-size:18px;line-height:1.5;color:#1C130E">“ [Testimonial: pricing lead quote] ”</blockquote>
+            <figcaption style="display:flex;align-items:center;gap:12px"><span style="width:38px;height:38px;border-radius:50%;border:1px dashed #E2D3C8"></span><span style="font-size:13.5px;color:#665A51">[Name] · [Role] · [Company]</span></figcaption>
+          </figure>
+        </div>
+        <div data-reveal class="pe-case" style="margin-top:12px;border:1px dashed #E2D3C8;border-radius:20px;overflow:hidden;display:grid">
+          <div style="min-height:140px;background:repeating-linear-gradient(135deg,#FBF3EC 0 8px,#FFFCF9 8px 16px);display:flex;align-items:center;justify-content:center;font-family:'Geist Mono',monospace;font-size:10.5px;color:#7F7066">case study thumbnail</div>
+          <div style="padding:22px;display:flex;flex-direction:column;gap:10px;justify-content:center"><span style="font-family:Geist,sans-serif;font-size:18px;font-weight:600;line-height:1.35;color:#1C130E">[Case study: How [retailer] moved [X] categories from spreadsheet repricing to the Pricing Engine]</span><a href="#" style="font-weight:600;font-size:14px">Read the case study →</a></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 09 CTA -->
+    <section style="padding:clamp(16px,3vw,28px)">
+      <div style="position:relative;max-width:1280px;margin:0 auto;overflow:hidden;background:#FFFFFF;border:1px solid #EFE3DA;border-radius:28px;padding:clamp(56px,8vw,96px) clamp(20px,4vw,48px);text-align:center">
+        <div aria-hidden="true" style="position:absolute;inset:0;background-image:linear-gradient(#F5ECE5 1px,transparent 1px),linear-gradient(90deg,#F5ECE5 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(ellipse 60% 70% at 50% 50%,#000 10%,transparent 75%);mask-image:radial-gradient(ellipse 60% 70% at 50% 50%,#000 10%,transparent 75%)"></div>
+        <div aria-hidden="true" style="position:absolute;left:50%;bottom:-220px;width:640px;height:400px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(247,99,30,.14),transparent)"></div>
+        <div data-reveal style="position:relative;display:flex;flex-direction:column;align-items:center;gap:20px">
+          <h2 style="margin:0;max-width:820px;font-family:Geist,sans-serif;font-size:clamp(30px,4.4vw,54px);line-height:1.05;letter-spacing:-.045em;color:#1C130E;text-wrap:balance"><span style="font-weight:400">See the Pricing Engine </span><span style="font-weight:700">in a demo</span></h2>
+          <p style="margin:0;max-width:640px;font-size:17px;line-height:1.6;color:#3A302A">We'll walk you through product groups, rules, SmartPrice previews and alerts on a sample catalog. You'll see how a price goes from competitor data to a SmartPrice your team can publish.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">
+            {ctaChips.map((c) => (<span data-pe-cta style={`height:30px;padding:0 12px;display:flex;align-items:center;gap:8px;border-radius:999px;background:${c.bg};border:1px solid ${c.bc};font-size:13px;color:${c.c};transition:all .4s`}><span data-pe-ctadot style={`width:6px;height:6px;border-radius:50%;background:${c.dot}`}></span>{c.t}</span>))}
+          </div>
+          <a href={R.demo} style="height:50px;padding:0 24px;display:inline-flex;align-items:center;border-radius:12px;background:linear-gradient(135deg,#F2421B 0%,#F7631E 50%,#FB8A2E 100%);color:#FFFFFF;font-family:Geist,sans-serif;font-weight:500;font-size:15px;box-shadow:0 12px 26px -12px rgba(247,99,30,.85)">Book a Demo</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 FAQ -->
+    <section style="border-top:1px solid #EFE3DA;border-bottom:1px solid #EFE3DA;background:#FFFFFF">
+      <div class="pe-split" style="max-width:1280px;margin:0 auto;padding:clamp(64px,8vw,112px) clamp(16px,4vw,40px);display:grid;gap:clamp(28px,5vw,72px);align-items:start">
+        <div data-reveal class="pe-sticky" style="top:96px;display:flex;flex-direction:column;gap:16px">
+          <span style="display:inline-flex;align-items:center;gap:8px;font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#C2410C"><span style="width:7px;height:7px;border-radius:2px;background:#F7631E"></span>FAQ</span>
+          <h2 style="margin:0;font-family:Geist,sans-serif;font-size:clamp(30px,3.8vw,46px);line-height:1.06;letter-spacing:-.035em;color:#1C130E"><span style="font-weight:400">Pricing engine </span><span style="font-weight:700">FAQ</span></h2>
+          <a href={R.demo} style="align-self:flex-start;font-weight:600;font-size:15px">Still have questions? Book a Demo →</a>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          {faqs.map((q) => (
+            <div class="pe-faq" class:list={[{ 'is-open': q.open }]} data-pe-faq style="background:#FFFFFF;border:1px solid #EFE3DA;border-radius:16px;overflow:hidden;transition:border-color .25s">
+              <button type="button" data-pe-faqbtn aria-expanded={q.open ? 'true' : 'false'} style="width:100%;border:none;background:transparent;cursor:pointer;display:flex;align-items:center;gap:14px;padding:18px 20px;text-align:left">
+                <span class="pe-faq-n" style="font-family:'Geist Mono',monospace;font-size:11px">{q.n}</span>
+                <span role="heading" aria-level="3" style="flex:1;font-family:Geist,sans-serif;font-size:16.5px;font-weight:500;color:#1C130E">{q.q}</span>
+                <span class="pe-faq-ic" style="flex:none;width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 5v14M5 12h14"></path></svg></span>
+              </button>
+              <div class="pe-faq-panel"><div style="overflow:hidden"><p style="margin:0;padding:0 20px 20px 52px;font-size:15px;line-height:1.65;color:#3A302A">{q.a}</p></div></div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  </div>
+</PriceLeapLayout>
+
+<style>
+  .pe { background: #FFFCF9; overflow-x: clip; }
+  @keyframes pe-pulse { 0% { box-shadow: 0 0 0 0 rgba(247,99,30,.5); } 100% { box-shadow: 0 0 0 9px rgba(247,99,30,0); } }
+  @keyframes pe-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes pe-pop { 0% { opacity: 0; transform: scale(.92); } 100% { opacity: 1; transform: none; } }
+  @keyframes pe-flash { 0% { background: #FFE9D9; } 100% { background: transparent; } }
+  @keyframes pe-dash { to { stroke-dashoffset: -20; } }
+  @keyframes pe-marquee { to { transform: translateX(-50%); } }
+  @keyframes pe-blink { 50% { opacity: 0; } }
+
+  .pe-hero { grid-template-columns: 1fr; }
+  .pe-split { grid-template-columns: 1fr; }
+  .pe-splitR { grid-template-columns: 1fr; }
+  .pe-sticky { position: static; }
+  .pe-s7panel { order: 1; }
+  @media (min-width: 1024px) { .pe-hero { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } .pe-split { grid-template-columns: minmax(0,.95fr) minmax(0,1.05fr); } .pe-splitR { grid-template-columns: minmax(0,1.05fr) minmax(0,.95fr); } .pe-sticky { position: sticky; } .pe-s7panel { order: 0; } }
+  .pe-logos { grid-template-columns: 1fr; }
+  .pe-logos-label { border-bottom: 1px solid #EFE3DA; }
+  @media (min-width: 720px) { .pe-logos { grid-template-columns: 260px minmax(0,1fr); } .pe-logos-label { border-right: 1px solid #EFE3DA; border-bottom: none; } }
+  .pe-flow { grid-template-columns: 1fr; }
+  .pe-flowarrow { padding: 8px 0; }
+  @media (min-width: 560px) { .pe-flow { grid-template-columns: minmax(0,1fr) 56px minmax(0,1.1fr); } .pe-flowarrow { padding: 0; } }
+  .pe-three { grid-template-columns: 1fr; }
+  @media (min-width: 960px) { .pe-three { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+  .pe-code { grid-template-columns: 1fr; }
+  @media (min-width: 900px) { .pe-code { grid-template-columns: 1fr 1fr; } }
+  .pe-stepgrid { grid-template-columns: 1fr; }
+  .pe-stepgridR { grid-template-columns: 1fr; }
+  .pe-s2fig { order: 1; }
+  @media (min-width: 1024px) { .pe-stepgrid { grid-template-columns: minmax(0,.85fr) minmax(0,1.15fr); } .pe-stepgridR { grid-template-columns: minmax(0,1.15fr) minmax(0,.85fr); } .pe-s2fig { order: 0; } }
+  .pe-incols { grid-template-columns: minmax(0,1fr) auto; }
+  .pe-src { display: none; }
+  @media (min-width: 720px) { .pe-incols { grid-template-columns: minmax(0,1fr) minmax(0,1.3fr) minmax(0,.9fr); } .pe-src { display: block; } }
+  .pe-arfig { align-self: center; }
+  @media (min-width: 1024px) { .pe-arfig { align-self: flex-end; } }
+  .pe-outcols { grid-template-columns: 1fr; }
+  .pe-quote { grid-column: auto; }
+  .pe-case { grid-template-columns: 1fr; }
+  @media (min-width: 600px) { .pe-case { grid-template-columns: 240px minmax(0,1fr); } }
+  @media (min-width: 720px) { .pe-outcols { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 1000px) { .pe-outcols { grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,2fr); } .pe-quote { grid-column: auto; } }
+
+  .pe-faq-n { color: #B9A99C; }
+  .pe-faq.is-open .pe-faq-n { color: #C2410C; }
+  .pe-faq-ic { background: #FBF3EC; color: #1C130E; transform: rotate(0deg); transition: all .3s; }
+  .pe-faq.is-open .pe-faq-ic { background: #1C130E; color: #FFFFFF; transform: rotate(45deg); }
+  .pe-faq.is-open { border-color: #FFD8BE; }
+  .pe-faq-panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s ease; }
+  .pe-faq.is-open .pe-faq-panel { grid-template-rows: 1fr; }
+
+  [data-reveal] { opacity: 0; transform: translateY(18px); transition: opacity .6s cubic-bezier(.2,.7,.2,1), transform .6s cubic-bezier(.2,.7,.2,1); }
+  [data-reveal].is-in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .pe *, .pe *::before, .pe *::after { animation: none !important; transition: none !important; } [data-reveal] { opacity: 1 !important; transform: none !important; } }
+</style>
+
+<script>
+  const root = document.querySelector('.pe') as HTMLElement | null;
+  if (root) {
+    const qa = (s: string) => Array.from(root.querySelectorAll(s)) as HTMLElement[];
+    const MIN = 25, MAX = 36, pct = (v: number) => ((v - MIN) / (MAX - MIN) * 100);
+    const AGENT_Q = 'Which prices dropped most this week?';
+    const gsmart = root.querySelector('[data-pe-gsmart]') as HTMLElement | null, gsmartlbl = root.querySelector('[data-pe-gsmartlbl]') as HTMLElement | null;
+    const inputEls = qa('[data-pe-input]'), checkEls = qa('[data-pe-check]'), out = root.querySelector('[data-pe-out]') as HTMLElement | null, outprice = root.querySelector('[data-pe-outprice]') as HTMLElement | null;
+    const m1 = root.querySelector('[data-pe-m1]') as HTMLElement | null, m1label = root.querySelector('[data-pe-m1label]') as HTMLElement | null, m3 = root.querySelector('[data-pe-m3]') as HTMLElement | null;
+    const inrowEls = qa('[data-pe-inrow]'), rb = root.querySelector('[data-pe-rb]') as HTMLElement | null, pvprice = root.querySelector('[data-pe-pvprice]') as HTMLElement | null, pvnote = root.querySelector('[data-pe-pvnote]') as HTMLElement | null;
+    const kpi = root.querySelector('[data-pe-kpi]') as HTMLElement | null, queueEls = qa('[data-pe-queue]'), al = root.querySelector('[data-pe-al]') as HTMLElement | null;
+    const whyEls = qa('[data-pe-why]'), agentq = root.querySelector('[data-pe-agentq]') as HTMLElement | null, caret = root.querySelector('[data-pe-caret]') as HTMLElement | null, ans = root.querySelector('[data-pe-ans]') as HTMLElement | null;
+    const ctaEls = qa('[data-pe-cta]'), pubEls = qa('[data-pe-pub]'), holdEls = qa('[data-pe-hold]');
+
+    const checkAt = [3, 4, 5];
+    const gaps: [number, number, string, string][] = [[5, 31.40, 'Within floor and ceiling', '#1E7A3D'], [10, 29.75, 'Within floor and ceiling', '#1E7A3D'], [20, 27.10, '$26.44 held at the $27.10 floor', '#C2410C']];
+    const rbSet = [[2, 44], [47, 51]], alSet = [[0, 27], [27, 22], [49, 21], [70, 30]], kpiSet = [0.2, 20.3, 40.5, 60.6, 80.2];
+    let tk = 0, pub = 'idle';
+
+    function paintPub() {
+      const published = pub === 'pub', held = pub === 'hold';
+      pubEls.forEach((b) => { b.textContent = published ? '✓ Published $31.40' : 'Publish price'; (b as HTMLElement).style.background = published ? '#1C130E' : 'linear-gradient(135deg,#F2421B 0%,#F7631E 50%,#FB8A2E 100%)'; (b as HTMLElement).style.borderColor = published ? '#1C130E' : 'transparent'; });
+      holdEls.forEach((b) => { b.textContent = held ? '⏸ Held for review' : 'Hold for review'; (b as HTMLElement).style.background = held ? '#FFF4EC' : '#FFFFFF'; (b as HTMLElement).style.borderColor = held ? '#FFD8BE' : '#EFE3DA'; (b as HTMLElement).style.color = held ? '#C2410C' : '#1C130E'; });
+    }
+    function paint() {
+      const hp = tk % 10, smartAt = hp >= 2 && hp < 9;
+      const gv = smartAt ? pct(31.40) : pct(29.99);
+      if (gsmart) gsmart.style.left = gv + '%'; if (gsmartlbl) gsmartlbl.style.left = gv + '%';
+
+      const fp = tk % 8;
+      inputEls.forEach((el, i) => { const on = fp === i; el.style.borderColor = on ? '#F7631E' : '#EFE3DA'; el.style.boxShadow = on ? '0 10px 24px -16px rgba(247,99,30,.8)' : 'none'; });
+      checkEls.forEach((el, i) => { const ok = fp >= checkAt[i]; el.style.color = ok ? '#FFFFFF' : 'rgba(255,255,255,.5)'; const mk = el.querySelector('[data-pe-checkmk]') as HTMLElement; if (mk) { mk.style.borderColor = ok ? '#FB8A2E' : 'rgba(255,255,255,.3)'; mk.style.background = ok ? '#FB8A2E' : 'transparent'; mk.textContent = ok ? '✓' : ''; } });
+      if (out) out.style.borderColor = fp >= 6 ? '#F7631E' : '#EFE3DA'; if (outprice) outprice.style.opacity = fp >= 6 ? '1' : '.25';
+
+      if (m1) m1.style.width = (tk % 6 < 3 ? 50 : 70) + '%';
+      if (m1label) m1label.textContent = tk % 6 < 3 ? 'price above cost' : 'undercut past your cost';
+      if (m3) { m3.textContent = tk % 6 < 3 ? '$31.90' : '$30.75'; if (tk % 3 === 0) { m3.style.animation = 'none'; void m3.offsetWidth; m3.style.animation = 'pe-flash 1.2s ease'; } }
+
+      const ip = tk % 5;
+      inrowEls.forEach((el, i) => { const on = ip === i; el.style.background = on ? '#FFF9F4' : '#FFFFFF'; const ico = el.querySelector('[data-pe-inico]') as HTMLElement; if (ico) { ico.style.background = on ? '#1C130E' : '#FFFFFF'; ico.style.borderColor = on ? '#1C130E' : '#EFE3DA'; ico.style.color = on ? '#FFFFFF' : '#C2410C'; } (el.querySelector('[data-pe-infreq]') as HTMLElement).style.color = on ? '#C2410C' : '#7F7066'; });
+
+      const ph = Math.floor(tk / 3);
+      const r = rbSet[ph % 2]; if (rb) { rb.style.top = r[0] + '%'; rb.style.height = r[1] + '%'; }
+      if (kpi) kpi.style.left = kpiSet[ph % 5] + '%';
+      const a = alSet[ph % 4]; if (al) { al.style.top = 'calc(12px + ' + a[0] + '%)'; al.style.height = a[1] + '%'; }
+
+      const gapIdx = Math.floor(tk / 4) % 3, g = gaps[gapIdx];
+      if (pvprice) { pvprice.textContent = '$' + g[1].toFixed(2); pvprice.style.animation = 'none'; void pvprice.offsetWidth; pvprice.style.animation = 'pe-pop .35s ease'; }
+      if (pvnote) { pvnote.textContent = g[2]; pvnote.style.color = g[3]; }
+
+      const qp = Math.floor(tk / 3) % 3;
+      queueEls.forEach((el, i) => { el.style.background = i === qp ? '#FFF9F4' : '#FFFFFF'; });
+
+      const wp = tk % 9;
+      whyEls.forEach((el, i) => { const on = wp >= i + 1; el.style.opacity = on ? '1' : '.35'; const n = el.querySelector('[data-pe-whynode]') as HTMLElement; if (n) { n.style.background = on ? '#1C130E' : '#FFFFFF'; n.style.borderColor = on ? '#1C130E' : '#EFE3DA'; n.style.color = on ? '#FFFFFF' : '#7F7066'; n.textContent = on ? (i < 2 ? String(i + 1) : '✓') : String(i + 1); } });
+
+      const ag = tk % 14, typed = Math.min(AGENT_Q.length, Math.max(0, (ag - 1) * 6));
+      if (agentq) agentq.textContent = AGENT_Q.slice(0, typed);
+      if (caret) caret.style.display = typed < AGENT_Q.length ? 'inline-block' : 'none';
+      if (ans) ans.style.display = ag >= 8 ? 'block' : 'none';
+
+      const cp = Math.floor(tk / 2) % 4;
+      ctaEls.forEach((el, i) => { const on = i <= cp; el.style.background = on ? '#FFF4EC' : '#FFFFFF'; el.style.borderColor = on ? '#FFD8BE' : '#EFE3DA'; el.style.color = on ? '#C2410C' : '#665A51'; const dot = el.querySelector('[data-pe-ctadot]') as HTMLElement; if (dot) dot.style.background = on ? '#F7631E' : '#D7C6BA'; });
+    }
+    paintPub(); paint();
+    setInterval(() => { tk++; paint(); }, 900);
+
+    pubEls.forEach((b) => b.addEventListener('click', () => { pub = pub === 'pub' ? 'idle' : 'pub'; paintPub(); }));
+    holdEls.forEach((b) => b.addEventListener('click', () => { pub = pub === 'hold' ? 'idle' : 'hold'; paintPub(); }));
+
+    qa('[data-pe-faqbtn]').forEach((b) => b.addEventListener('click', () => {
+      const item = b.closest('[data-pe-faq]');
+      const was = item?.classList.contains('is-open');
+      qa('[data-pe-faq]').forEach((el) => { el.classList.remove('is-open'); el.querySelector('[data-pe-faqbtn]')?.setAttribute('aria-expanded', 'false'); });
+      if (!was && item) { item.classList.add('is-open'); b.setAttribute('aria-expanded', 'true'); }
+    }));
+
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+      qa('[data-reveal]').forEach((el) => io.observe(el));
+    } else { qa('[data-reveal]').forEach((el) => el.classList.add('is-in')); }
+  }
+</script>
