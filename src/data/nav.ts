@@ -3,8 +3,8 @@ export type Menu = { key: string; label: string; eyebrow: string; all: { label: 
 export const MENUS: Menu[] = [
   { key: 'product', label: 'Product', eyebrow: 'PLATFORM', all: { label: 'Explore the platform', href: '/price-intelligence-engine' }, items: [
     { t: 'Price Intelligence', d: 'Live competitor prices, index and positioning.', href: '/price-intelligence-engine' },
-    { t: 'Decision Engine', d: 'Rules with floors, ceilings and MAP built in.', href: '/dynamic-pricing-software' },
-    { t: 'Dynamic Pricing', d: 'AI price recommendations inside your margin.', href: '/dynamic-pricing-software' },
+    { t: 'Decision Engine', d: 'Rules with floors, ceilings and MAP built in.', href: '/product/pricing-decision-engine' },
+    { t: 'Dynamic Pricing', d: 'AI price recommendations inside your margin.', href: '/product/pricing-decision-engine' },
     { t: 'Real-Time Monitoring', d: 'Live prices from the sites you compete on.', href: '/real-time-price-monitoring' },
     { t: 'Product Matching', d: 'AI matching plus human QC on every SKU.', href: '/price-intelligence-engine' },
     { t: 'MAP Monitoring', d: 'Violation alerts and promotion tracking.', href: '/real-time-price-monitoring' } ],
@@ -42,16 +42,16 @@ export const MEGA_MENUS: MegaMenu[] = [
     columns: [
       { title: 'Price Intelligence', links: [
         { label: 'Price Intelligence Engine', description: 'See every competitor and position.', href: '/price-intelligence-engine' },
-        { label: 'Pricing Decision Engine', description: 'Turn signals into rules and action.', href: '/dynamic-pricing-software' },
-        { label: 'Margin Protection Engine', description: 'Keep every move inside your floor.', href: '/dynamic-pricing-software' },
+        { label: 'Pricing Decision Engine', description: 'Turn signals into rules and action.', href: '/product/pricing-decision-engine' },
+        { label: 'Margin Protection Engine', description: 'Keep every move inside your floor.', href: '/product/pricing-decision-engine' },
         { label: 'Competitive Data', description: 'Reliable, verified market coverage.', href: '/real-time-price-monitoring' },
         { label: 'Price Scraping', description: 'Collect live public market prices.', href: '/real-time-price-monitoring' },
         { label: 'Product Matching', description: 'Match variants with confidence.', href: '/price-intelligence-engine' },
       ] },
       { title: 'AI Platform', links: [
         { label: 'Price Engine', description: 'Plug intelligence into your stack.', href: '/price-intelligence-engine' },
-        { label: 'Price Optimization', description: 'Make the next best price obvious.', href: '/dynamic-pricing-software' },
-        { label: 'Predictive Pricing', description: 'Plan for demand and market moves.', href: '/dynamic-pricing-software', tag: 'COMING SOON' },
+        { label: 'Price Optimization', description: 'Make the next best price obvious.', href: '/product/pricing-decision-engine' },
+        { label: 'Predictive Pricing', description: 'Plan for demand and market moves.', href: '/product/pricing-decision-engine', tag: 'COMING SOON' },
       ] },
     ],
     featured: { eyebrow: 'LIVE PRICE INDEX', title: 'Know where you stand before the market moves.', body: 'Explore a real competitor sample built around your catalog.', href: '/book-a-demo', cta: 'See your sample →' },
@@ -64,7 +64,7 @@ export const MEGA_MENUS: MegaMenu[] = [
         { label: 'For Retailers', href: '/for-retailers' }, { label: 'For Ecommerce', href: '/ecommerce-price-tracking' }, { label: 'For Brands & Manufacturers', href: '/ecommerce-price-tracking' }, { label: 'For Marketplace Sellers', href: '/price-intelligence-engine' }, { label: 'For Electronics Retail', href: '/real-time-price-monitoring' }, { label: 'Automotive Parts & Accessories', href: '/for-retailers' }, { label: 'For Drop shippers', href: '/ecommerce-price-tracking' },
       ] },
       { title: 'By Role', links: [
-        { label: 'Category Managers', href: '/for-retailers' }, { label: 'Pricing Managers', href: '/pricing' }, { label: 'Product Managers', href: '/price-intelligence-engine' }, { label: 'Marketing Managers', href: '/ecommerce-price-tracking' }, { label: 'Ecommerce Managers', href: '/ecommerce-price-tracking' }, { label: 'Revenue Managers', href: '/dynamic-pricing-software' }, { label: 'Merchandising Managers', href: '/for-retailers' },
+        { label: 'Category Managers', href: '/for-retailers' }, { label: 'Pricing Managers', href: '/pricing' }, { label: 'Product Managers', href: '/price-intelligence-engine' }, { label: 'Marketing Managers', href: '/ecommerce-price-tracking' }, { label: 'Ecommerce Managers', href: '/ecommerce-price-tracking' }, { label: 'Revenue Managers', href: '/product/pricing-decision-engine' }, { label: 'Merchandising Managers', href: '/for-retailers' },
       ] },
       { title: 'By Need', links: [
         { label: 'Price Tracking', href: '/real-time-price-monitoring' }, { label: 'MAP Monitoring', href: '/real-time-price-monitoring' }, { label: 'Price Intelligence', href: '/price-intelligence-engine' },
@@ -80,7 +80,7 @@ export const MEGA_MENUS: MegaMenu[] = [
     intro: 'The daily workflows that turn competitor data into better pricing decisions.',
     columns: [
       { title: 'Market Intelligence', links: [
-        { label: 'Real-Time Price Monitoring', href: '/real-time-price-monitoring' }, { label: 'Dynamic Repricing', href: '/dynamic-pricing-software' }, { label: 'Price Comparison', href: '/ecommerce-price-tracking' }, { label: 'Competitor Tracking', href: '/real-time-price-monitoring' }, { label: 'Price Alerts', href: '/real-time-price-monitoring' }, { label: 'Integrations', href: '/#integrations' }, { label: 'Recommended Retail Price', href: '/dynamic-pricing-software' },
+        { label: 'Real-Time Price Monitoring', href: '/real-time-price-monitoring' }, { label: 'Dynamic Repricing', href: '/product/pricing-decision-engine' }, { label: 'Price Comparison', href: '/ecommerce-price-tracking' }, { label: 'Competitor Tracking', href: '/real-time-price-monitoring' }, { label: 'Price Alerts', href: '/real-time-price-monitoring' }, { label: 'Integrations', href: '/#integrations' }, { label: 'Recommended Retail Price', href: '/product/pricing-decision-engine' },
       ] },
       { title: 'Platform Management', links: [
         { label: 'Campaigns / Grouping', href: '/for-retailers' }, { label: 'Workspace', href: '/about' }, { label: 'Team', href: '/contact' }, { label: 'Usage', href: '/pricing' },

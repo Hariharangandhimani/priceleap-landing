@@ -5,7 +5,7 @@
 // highlight; FAQ accordion; scroll-reveal. One shared header + footer via layout.
 import PriceLeapLayout from '../../layouts/PriceLeapLayout.astro';
 
-const H: Record<string, string> = { pie: '/price-intelligence-engine', dps: '/dynamic-pricing-software', no: '#' };
+const H: Record<string, string> = { pie: '/price-intelligence-engine', dps: '/product/pricing-decision-engine', no: '#' };
 const P = (s: string) => { const m = s.match(/^([\s\S]*?)\[\[(.+?)\|(\w+)\]\]([\s\S]*)$/); return m ? { a1: m[1], lt: m[2], lh: H[m[3]], a2: m[4], ld: 'inline' } : { a1: s, lt: '', lh: '#', a2: '', ld: 'none' }; };
 
 const eyebrow = 'For Pricing Managers';
@@ -50,7 +50,7 @@ const jsonLd = [
         <div style="min-width:0;display:flex;flex-direction:column;gap:22px;align-items:flex-start;text-align:left">
           <span style="display:inline-flex;align-items:center;gap:8px;font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#C2410C"><span style="width:7px;height:7px;border-radius:2px;background:#F7631E;transform:rotate(45deg)"></span>{eyebrow}</span>
           <h1 style="margin:0;font-family:Geist,sans-serif;font-size:clamp(38px,5.2vw,66px);line-height:1.02;letter-spacing:-.045em;color:#1C130E;text-wrap:balance"><span style="font-weight:700">Pricing software</span><span style="font-weight:400"> for pricing managers</span></h1>
-          <p style="margin:0;max-width:600px;font-size:18px;line-height:1.65;color:#3A302A;text-wrap:pretty">Write your strategy once per product group: which competitors count, where you sit against the benchmark, and the floor and ceiling a price can't cross. priceleap.ai turns each rule into a <a href="/dynamic-pricing-software" style="font-weight:600">SmartPrice recommendation</a> for your team to review.</p>
+          <p style="margin:0;max-width:600px;font-size:18px;line-height:1.65;color:#3A302A;text-wrap:pretty">Write your strategy once per product group: which competitors count, where you sit against the benchmark, and the floor and ceiling a price can't cross. priceleap.ai turns each rule into a <a href="/product/pricing-decision-engine" style="font-weight:600">SmartPrice recommendation</a> for your team to review.</p>
           <a href="/book-a-demo" style="height:48px;padding:0 24px;display:inline-flex;align-items:center;border-radius:12px;background:linear-gradient(135deg,#F2421B 0%,#F7631E 50%,#FB8A2E 100%);color:#FFFFFF;font-family:Geist,sans-serif;font-weight:500;font-size:15px;box-shadow:0 12px 26px -12px rgba(247,99,30,.85)">Book a Demo</a>
           <div style="display:flex;flex-wrap:wrap;gap:8px">
             {chips.map((c) => (<span style="height:34px;padding:0 13px 0 9px;display:inline-flex;align-items:center;gap:9px;border-radius:999px;background:#FFFFFF;border:1px solid #EFE3DA;font-size:13.5px;font-weight:500;color:#1C130E;box-shadow:0 6px 14px -12px rgba(60,30,15,.5)"><span style="width:18px;height:18px;border-radius:50%;background:#1C130E;color:#FFFFFF;font-size:9px;display:flex;align-items:center;justify-content:center">✓</span>{c}</span>))}

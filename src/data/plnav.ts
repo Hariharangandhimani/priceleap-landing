@@ -4,7 +4,7 @@
 export const L = {
   pie: '/price-intelligence-engine',
   rtm: '/real-time-price-monitoring',
-  dps: '/dynamic-pricing-software',
+  dps: '/product/pricing-decision-engine',
   ret: '/for-retailers',
   ecom: '/ecommerce-price-tracking',
   about: '/about',
@@ -41,7 +41,7 @@ export type MenuItem = { t: string; d?: string; href: string };
 
 export const PRODUCT: MenuItem[] = [
   { t: 'Price Intelligence Engine', d: 'Live competitor prices, index and positioning.', href: L.pie },
-  { t: 'Pricing Decision Engine', d: 'Rules, floors and ceilings that turn data into moves.', href: '#' },
+  { t: 'Pricing Decision Engine', d: 'Rules, floors and ceilings that turn data into moves.', href: L.dps },
   { t: 'Margin Protection Engine', d: 'Guardrails that stop prices eroding margin.', href: '#' },
   { t: 'Competitive Data', d: 'Clean, matched competitor data at catalog scale.', href: L.compData },
   { t: 'Price Scraping', d: 'Managed extraction from any marketplace or store.', href: L.scraping },

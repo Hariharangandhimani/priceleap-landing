@@ -5,7 +5,7 @@
 // fills on scroll; FAQ accordion; scroll-reveal. One shared header + footer via layout.
 import PriceLeapLayout from '../../layouts/PriceLeapLayout.astro';
 
-const H: Record<string, string> = { pie: '/price-intelligence-engine', dps: '/dynamic-pricing-software', no: '#' };
+const H: Record<string, string> = { pie: '/price-intelligence-engine', dps: '/product/pricing-decision-engine', no: '#' };
 const P = (s: string) => { const m = s.match(/^([\s\S]*?)\[\[(.+?)\|(\w+)\]\]([\s\S]*)$/); return m ? { a1: m[1], lt: m[2], lh: H[m[3]], a2: m[4], ld: 'inline' } : { a1: s, lt: '', lh: '#', a2: '', ld: 'none' }; };
 
 const eyebrow = 'For Category Managers';
