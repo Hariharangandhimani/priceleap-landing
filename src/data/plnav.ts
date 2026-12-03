@@ -65,11 +65,7 @@ export const SOL: SolGroup[] = [
     { t: 'Category Managers', href: L.roleCategory }, { t: 'Pricing Managers', href: L.rolePricing }, { t: 'Product Managers', href: L.roleProduct },
     { t: 'Marketing Managers', href: L.roleMarketing }, { t: 'Ecommerce Managers', href: L.roleEcom }, { t: 'Revenue Managers', href: L.roleRevenue }, { t: 'Merchandising Managers', href: L.roleMerch } ] },
   { t: 'By Need', d: 'Built for your goal', items: [
-    { t: 'Price Tracking', href: L.ecom }, { t: 'MAP Monitoring', href: '#' }, { t: 'Price Intelligence', href: L.pie } ] },
-  { t: 'By Size', d: 'Built for your scale', items: [
-    { t: 'Small Scale', href: '#' }, { t: 'Medium', href: '#' }, { t: 'Enterprise', href: '#' } ] },
-  { t: 'Distributors', d: 'Built for distribution', items: [
-    { t: 'For Electronics Distributor', href: '#' }, { t: 'For OEM Distributors', href: '#' } ] },
+    { t: 'Price Tracking', href: L.ecom }, { t: 'Price Intelligence', href: L.pie } ] },
 ];
 
 export const FEAT: MenuItem[] = [
@@ -78,24 +74,14 @@ export const FEAT: MenuItem[] = [
   { t: 'Price Comparison', d: 'Side-by-side view against every rival.', href: L.featCompare },
   { t: 'Competitor Tracking', d: 'Follow assortment, promos and stock.', href: L.featCompetitor },
   { t: 'Price Alerts', d: 'Email, Slack and SMS when markets move.', href: L.featAlerts },
-  { t: 'Integrations', d: 'API, ERP, Shopify, Snowflake and more.', href: '#' },
   { t: 'Recommended Retail Price', d: 'Set and monitor RRP across channels.', href: L.featRrp },
-];
-
-export const PLAT = [
-  { t: 'Campaigns / Grouping', d: 'Group SKUs and run pricing campaigns.', ab: 'CG' },
-  { t: 'Workspace', d: 'Shared views, filters and saved reports.', ab: 'WS' },
-  { t: 'Team', d: 'Roles, permissions and approvals.', ab: 'TM' },
-  { t: 'Usage', d: 'SKU volume, refresh and credits.', ab: 'US' },
 ];
 
 export const RES: { t: string; items: MenuItem[] }[] = [
   { t: 'RESOURCES', items: [
-    { t: 'Blog', href: L.blog }, { t: 'Case studies', href: '#' }, { t: 'Glossary', href: L.glossary },
-    { t: 'Ebooks & Guide', href: '#' }, { t: 'Help Center', href: '#' }, { t: 'Academy', href: L.learn } ] },
+    { t: 'Blog', href: L.blog }, { t: 'Glossary', href: L.glossary }, { t: 'Academy', href: L.learn }, { t: 'FAQ', href: L.faq } ] },
   { t: 'COMPANY', items: [
-    { t: 'About Us', href: L.about }, { t: 'Customer Testimonials', href: '#' }, { t: 'Data Compliance', href: L.privacy },
-    { t: 'Careers', href: '#' }, { t: 'Partners', href: '#' }, { t: 'Contact Us', href: L.contact } ] },
+    { t: 'About Us', href: L.about }, { t: 'Data Compliance', href: L.privacy }, { t: 'Contact Us', href: L.contact } ] },
 ];
 
 export type Featured = { k: string; tag: string; stat: string; sub: string; t: string; d: string; cta: string; href: string };
@@ -118,13 +104,13 @@ export const TOP: { key: string; label: string; href?: string }[] = [
 // Footer columns
 export const FOOTER_COLS: { t: string; items: MenuItem[] }[] = [
   { t: 'PRODUCT', items: [
-    { t: 'Price Intelligence', href: L.pie }, { t: 'Decision Engine', href: L.dps }, { t: 'Dynamic Pricing', href: L.dps }, { t: 'PriceLeap Agent', href: '#' }, { t: 'Reports', href: '#' } ] },
+    { t: 'Price Intelligence', href: L.pie }, { t: 'Decision Engine', href: L.dps }, { t: 'Margin Protection', href: L.prodMargin }, { t: 'Predictive Pricing', href: L.predictive } ] },
   { t: 'SOLUTIONS', items: [
-    { t: 'E-commerce brands', href: L.ecom }, { t: 'Marketplace sellers', href: L.solMarketplace }, { t: 'Retailers', href: L.ret }, { t: 'D2C stores', href: '#' }, { t: 'MAP monitoring', href: '#' } ] },
+    { t: 'E-commerce brands', href: L.ecom }, { t: 'Marketplace sellers', href: L.solMarketplace }, { t: 'Retailers', href: L.ret } ] },
   { t: 'RESOURCES', items: [
-    { t: 'Blog', href: L.blog }, { t: 'Glossary', href: L.glossary }, { t: 'Learn', href: L.learn }, { t: 'FAQ', href: L.faq }, { t: 'API docs', href: '#' } ] },
+    { t: 'Blog', href: L.blog }, { t: 'Glossary', href: L.glossary }, { t: 'Learn', href: L.learn }, { t: 'FAQ', href: L.faq } ] },
   { t: 'COMPANY', items: [
-    { t: 'About', href: L.about }, { t: 'Customers', href: '#' }, { t: 'Careers', href: '#' }, { t: 'Contact', href: L.contact }, { t: 'Book a demo', href: L.demo } ] },
+    { t: 'About', href: L.about }, { t: 'Contact', href: L.contact }, { t: 'Book a demo', href: L.demo } ] },
   { t: 'LEGAL', items: [
-    { t: 'Privacy policy', href: L.privacy }, { t: 'Terms of service', href: L.terms }, { t: 'Security', href: '#' }, { t: 'DPA', href: '#' }, { t: 'Cookie settings', href: '#' } ] },
+    { t: 'Privacy policy', href: L.privacy }, { t: 'Terms of service', href: L.terms } ] },
 ];

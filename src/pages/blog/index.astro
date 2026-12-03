@@ -8,7 +8,7 @@ type Article = {
 };
 const articles = blogData.articles as Article[];
 const total = articles.length;
-const initials = (name: string) => name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+const AUTHOR_IMG = '/assets/team/jyothish-author.png';
 
 const categories = [...new Set(articles.map((a) => a.category))];
 const catCounts = Object.fromEntries(categories.map((c) => [c, articles.filter((a) => a.category === c).length]));
@@ -64,7 +64,7 @@ const jsonLd = [{
           <span class="bl-feat-title">{featured.title}</span>
           <span class="bl-feat-excerpt">{featured.excerpt}</span>
           <span class="bl-feat-meta">
-            <span class="bl-ini bl-ini--accent">{initials(featured.author)}</span>
+            <img src={AUTHOR_IMG} alt={featured.author} width="34" height="34" class="bl-ini bl-ini--accent bl-ini--photo" />
             <span class="bl-feat-author">{featured.author}</span>
             <span class="bl-feat-date">{featured.publishedAt} · {featured.readTime}</span>
             <span class="bl-feat-read">Read article<span style="color:var(--pl-accent-end)">→</span></span>
@@ -112,7 +112,7 @@ const jsonLd = [{
             <span class="bl-card-title">{p.title}</span>
             <span class="bl-card-excerpt">{p.excerpt}</span>
             <span class="bl-card-meta">
-              <span class="bl-ini">{initials(p.author)}</span>
+              <img src={AUTHOR_IMG} alt={p.author} width="28" height="28" class="bl-ini bl-ini--photo" />
               <span class="bl-card-author">{p.author}</span>
               <span class="bl-card-read">{p.readTime}</span>
             </span>
@@ -156,6 +156,7 @@ const jsonLd = [{
   .bl-diamond { width: 6px; height: 6px; border-radius: 2px; background: var(--pl-accent); transform: rotate(45deg); }
   .bl-ini { width: 28px; height: 28px; border-radius: 50%; background: var(--pl-sand); border: 1px solid var(--pl-line); display: flex; align-items: center; justify-content: center; font-family: 'Geist Mono', monospace; font-size: 9.5px; color: var(--pl-ink-2); flex: none; }
   .bl-ini--accent { width: 34px; height: 34px; background: var(--pl-accent-tint); border-color: var(--pl-accent-line); color: var(--pl-accent-ink); font-size: 10px; }
+  .bl-ini--photo { object-fit: cover; object-position: center top; }
 
   .bl-hero { position: relative; border-bottom: 1px solid var(--pl-line); overflow: hidden; }
   .bl-hero-grid { position: absolute; inset: 0; background-image: linear-gradient(var(--pl-line-soft) 1px,transparent 1px),linear-gradient(90deg,var(--pl-line-soft) 1px,transparent 1px); background-size: 48px 48px; -webkit-mask-image: radial-gradient(ellipse 70% 90% at 50% 0%,#000 10%,transparent 70%); mask-image: radial-gradient(ellipse 70% 90% at 50% 0%,#000 10%,transparent 70%); pointer-events: none; }

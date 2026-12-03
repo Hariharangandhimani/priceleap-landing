@@ -1,6 +1,7 @@
 ---
 // Base layout for native PriceLeap pages (blog, glossary).
 import '../styles/pl-global.css';
+import AnnouncementBar from '../components/pl/AnnouncementBar.astro';
 import Header from '../components/pl/Header.astro';
 import Footer from '../components/pl/Footer.astro';
 
@@ -79,6 +80,7 @@ const siteSchema = [
   </head>
   <body class={bodyClass}>
     <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MN3NFNTH" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    <AnnouncementBar />
     <Header />
     <main id="main"><slot /></main>
     <Footer />

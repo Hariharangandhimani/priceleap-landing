@@ -1,0 +1,106 @@
+---
+// Sitewide announcement strip. Rendered above the sticky header in PriceLeapLayout.
+// Dismissible per browser session (sessionStorage), so it never nags on every page view.
+import { L } from '../../data/plnav';
+
+interface Props {
+  tag?: string;
+  text?: string;
+  ctaLabel?: string;
+  href?: string;
+}
+const {
+  tag = 'NEW',
+  text = 'PriceLeap Agent answers pricing questions in plain English, right inside your dashboard.',
+  ctaLabel = 'See it in action',
+  href = '/#product',
+} = Astro.props as Props;
+---
+<div class="pl-ann" data-ann hidden>
+  <div class="pl-ann-in">
+    <span class="pl-ann-tag">{tag}</span>
+    <span class="pl-ann-text">{text}</span>
+    <a href={href} class="pl-ann-cta">{ctaLabel} →</a>
+  </div>
+  <button type="button" class="pl-ann-x" aria-label="Dismiss announcement" data-ann-close>
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+  </button>
+</div>
+
+<style>
+  .pl-ann {
+    position: relative;
+    background: var(--pl-ink-deep, #16100c);
+    color: var(--pl-surface);
+    font-family: Inter, system-ui, sans-serif;
+  }
+  .pl-ann[hidden] { display: none; }
+  .pl-ann-in {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 9px clamp(44px, 6vw, 56px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 13.5px;
+    line-height: 1.4;
+    text-align: center;
+  }
+  .pl-ann-tag {
+    flex: none;
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 10px;
+    letter-spacing: .1em;
+    font-weight: 500;
+    background: var(--pl-gradient, linear-gradient(90deg, #FF3131, #FF914D));
+    color: #fff;
+    padding: 2px 8px;
+    border-radius: 5px;
+  }
+  .pl-ann-text { color: rgba(255,255,255,.88); }
+  .pl-ann-cta {
+    flex: none;
+    color: #fff;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: rgba(255,255,255,.4);
+    text-underline-offset: 3px;
+    white-space: nowrap;
+  }
+  .pl-ann-cta:hover { color: #fff; text-decoration-color: #fff; }
+  .pl-ann-x {
+    position: absolute;
+    top: 50%;
+    right: clamp(10px, 3vw, 18px);
+    transform: translateY(-50%);
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: rgba(255,255,255,.6);
+    cursor: pointer;
+    transition: background .18s, color .18s;
+  }
+  .pl-ann-x:hover { background: rgba(255,255,255,.1); color: #fff; }
+  @media (max-width: 639px) {
+    .pl-ann-in { gap: 8px; font-size: 12.5px; padding: 9px 42px; }
+  }
+</style>
+
+<script>
+  // Reveal unless dismissed this session; hide + remember on close.
+  const bar = document.querySelector('[data-ann]') as HTMLElement | null;
+  if (bar) {
+    if (sessionStorage.getItem('pl-ann-dismissed') !== '1') bar.hidden = false;
+    bar.querySelector('[data-ann-close]')?.addEventListener('click', () => {
+      bar.hidden = true;
+      sessionStorage.setItem('pl-ann-dismissed', '1');
+    });
+  }
+</script>

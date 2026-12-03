@@ -19,7 +19,14 @@ export function getStaticPaths() {
 const { article } = Astro.props as { article: Article };
 const articles = blogData.articles as Article[];
 
-const initials = (name: string) => name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+// Single byline author for all PriceLeap blog posts.
+const AUTHOR = {
+  name: 'Jyothish R',
+  title: 'CTO & Global Delivery Officer',
+  image: '/assets/team/jyothish-author.png',
+  linkedin: 'https://www.linkedin.com/in/jyothishr/',
+  bio: 'A visionary operations leader with over 14+ years of diverse industry experience in managing projects and teams across IT, automobile, aviation, and semiconductor product companies. Passionate about driving innovation and fostering collaborative teamwork and helping others achieve their goals. Certified scuba diver, avid biker, and globe-trotter, he finds inspiration in exploring new horizons both in work and life. Through his impactful writing, he continues to inspire.',
+};
 const slugify = (s: string) => s.toLowerCase().replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, ' ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
 
 // Build the TOC from level-2 headings, falling back to level-3 when a post has no h2s
@@ -55,7 +62,7 @@ const jsonLd = [{
   headline: article.title,
   description: article.excerpt,
   image: article.heroImage ? `https://priceleap.ai${article.heroImage.src}` : undefined,
-  author: { '@type': 'Person', name: article.author },
+  author: { '@type': 'Person', name: AUTHOR.name, url: AUTHOR.linkedin },
   publisher: { '@type': 'Organization', name: 'PriceLeap' },
   datePublished: article.publishedAt,
   mainEntityOfPage: canonicalUrl,
@@ -84,7 +91,7 @@ const jsonLd = [{
             <a href="/contact" class="bp-btn-ghost"><span class="bp-pulse-dot"></span>Talk to a pricing expert</a>
           </div>
           <div class="bp-author-meta">
-            <a href="#author" class="bp-author-chip"><span class="bp-author-ini">{initials(article.author)}</span><span><span class="bp-author-name">{article.author}</span><span class="bp-author-role">PriceLeap</span></span></a>
+            <a href="#author" class="bp-author-chip"><img src={AUTHOR.image} alt={AUTHOR.name} width="44" height="44" class="bp-author-ini bp-author-photo" /><span><span class="bp-author-name">{AUTHOR.name}</span><span class="bp-author-role">{AUTHOR.title}</span></span></a>
             <span class="bp-meta-sep"></span>
             <div class="bp-meta-items"><span>{article.publishedAt}</span><span>{article.readTime}</span></div>
           </div>
@@ -146,7 +153,16 @@ const jsonLd = [{
           </div>
         </div>
 
-        {article.authorHtml && (<div id="author" class="bp-author-card" set:html={article.authorHtml} />)}
+        <div id="author" class="bp-author-card">
+          <img src={AUTHOR.image} alt={AUTHOR.name} width="64" height="64" class="author-card-avatar author-card-photo" />
+          <div>
+            <div class="author-card-label">About the author</div>
+            <div class="author-card-name">{AUTHOR.name}</div>
+            <div class="author-card-title">{AUTHOR.title}</div>
+            <p class="author-card-bio">{AUTHOR.bio}</p>
+            <a href={AUTHOR.linkedin} target="_blank" rel="noopener" class="author-card-link">Connect on LinkedIn ↗</a>
+          </div>
+        </div>
       </article>
     </div>
 
@@ -223,6 +239,7 @@ const jsonLd = [{
   .bp-author-meta { margin-top: 28px; padding-top: 22px; border-top: 1px dashed var(--pl-line); display: flex; align-items: center; gap: 14px 22px; flex-wrap: wrap; }
   .bp-author-chip { display: flex; align-items: center; gap: 12px; color: var(--pl-ink); }
   .bp-author-ini { width: 44px; height: 44px; border-radius: 50%; background: var(--pl-accent-tint); border: 1px solid var(--pl-accent-line); display: flex; align-items: center; justify-content: center; font-family: 'Geist Mono', monospace; font-size: 12px; color: var(--pl-accent-ink); }
+  .bp-author-photo { object-fit: cover; object-position: center top; padding: 0; }
   .bp-author-name { display: block; font-size: 15px; font-weight: 600; }
   .bp-author-role { display: block; font-size: 13px; color: var(--pl-muted); }
   .bp-meta-sep { width: 1px; height: 30px; background: var(--pl-line); }
@@ -285,6 +302,9 @@ const jsonLd = [{
   .bp-author-card :global(.author-card-name) { margin-top: 4px; font-family: Geist, sans-serif; font-size: 20px; font-weight: 600; color: var(--pl-ink); }
   .bp-author-card :global(.author-card-title) { font-size: 14px; color: var(--pl-muted); }
   .bp-author-card :global(.author-card-bio), .bp-author-card :global(p) { margin: 10px 0 0; font-size: 15px; line-height: 1.65; color: var(--pl-ink-2); }
+  .bp-author-card .author-card-photo { object-fit: cover; object-position: center top; }
+  .bp-author-card .author-card-link { margin-top: 12px; display: inline-flex; align-items: center; gap: 6px; font-family: 'Geist Mono', monospace; font-size: 12px; letter-spacing: .04em; font-weight: 500; color: var(--pl-accent-ink); }
+  .bp-author-card .author-card-link:hover { color: var(--pl-ink); }
 
   .bp-cta-aside { display: none; }
   .bp-cta-card { position: relative; background: var(--pl-surface); border: 1px solid var(--pl-line); border-radius: 20px; overflow: hidden; box-shadow: 0 30px 60px -44px rgba(60,30,15,.45); }

@@ -1,7 +1,7 @@
 ---
 // PriceLeap site header + mega menu. Native Astro port of the design package's "Site Header.dc.html".
 // Desktop panels open on hover/focus (CSS only). Minimal JS drives Solutions tabs + the mobile drawer.
-import { TOP, PRODUCT, SOL, FEAT, PLAT, RES, FEATURED, L } from '../../data/plnav';
+import { TOP, PRODUCT, SOL, FEAT, RES, FEATURED, L } from '../../data/plnav';
 
 // Real line icons for the Product mega-menu, matched 1:1 to the design package header.
 const PROD_ICONS = ['intelligence', 'decision', 'shield', 'data', 'scrape', 'match', 'engine', 'optimize', 'predict'];
@@ -25,6 +25,7 @@ const PROD_ICONS = ['intelligence', 'decision', 'shield', 'data', 'scrape', 'mat
           </button>
 
           <div class="pl-panel-wrap" role="region" aria-label={`${t.label} menu`}>
+            {(t.key === 'product' || t.key === 'solutions') ? (
             <div class="pl-panel">
               {t.key === 'product' && (
                 <div class="pl-panel-main">
@@ -69,42 +70,6 @@ const PROD_ICONS = ['intelligence', 'decision', 'shield', 'data', 'scrape', 'mat
                 </div>
               )}
 
-              {t.key === 'features' && (
-                <div class="pl-feat">
-                  <div class="pl-feat-left">
-                    <div class="pl-panel-head pl-panel-head--plain">CORE FEATURES</div>
-                    <div class="pl-grid-2 pl-grid-2--tight">
-                      {FEAT.map((i, k) => (
-                        <a href={i.href} class="pl-feat-cell"><span class="pl-feat-t"><span class="pl-feat-n">{String(k + 1).padStart(2, '0')}</span>{i.t}</span><span class="pl-feat-d">{i.d}</span></a>
-                      ))}
-                    </div>
-                  </div>
-                  <div class="pl-feat-right">
-                    <div class="pl-panel-head pl-panel-head--plain">PLATFORM MANAGEMENT</div>
-                    <div class="pl-plat-list">
-                      {PLAT.map((i) => (
-                        <a href="#" class="pl-plat-item"><span class="pl-plat-ab">{i.ab}</span><span><span class="pl-plat-t">{i.t}</span><span class="pl-plat-d">{i.d}</span></span></a>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {t.key === 'resources' && (
-                <div class="pl-res">
-                  {RES.map((g) => (
-                    <div class="pl-res-col">
-                      <div class="pl-panel-head pl-panel-head--plain">{g.t}</div>
-                      <div class="pl-grid-2 pl-grid-2--tight">
-                        {g.items.map((i, k) => (
-                          <a href={i.href} class="pl-res-item"><span class="pl-res-n">{String(k + 1).padStart(2, '0')}</span>{i.t}</a>
-                        ))}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-
               <div class="pl-featured">
                 <span class="pl-mono-eyebrow" style="position:relative">{FEATURED[t.key].k}</span>
                 <div class="pl-featured-card">
@@ -116,20 +81,46 @@ const PROD_ICONS = ['intelligence', 'decision', 'shield', 'data', 'scrape', 'mat
                 <div style="position:relative"><div class="pl-featured-t">{FEATURED[t.key].t}</div><div class="pl-featured-d">{FEATURED[t.key].d}</div></div>
                 <a href={FEATURED[t.key].href} class="pl-featured-cta">{FEATURED[t.key].cta} →</a>
               </div>
-
-              <div class="pl-panel-foot">
-                <span class="pl-foot-status"><span class="pl-live-dot"></span>ALL SYSTEMS OPERATIONAL</span>
-                <a href={L.contact} class="pl-foot-link" style="margin-left:auto">Talk to sales ↗</a>
-                <a href="#" class="pl-foot-link">Help center ↗</a>
-              </div>
             </div>
+            ) : (
+            <div class={`pl-panel pl-panel--simple pl-panel--${t.key}`}>
+              {t.key === 'features' && (
+                <div class="pl-simple">
+                  <div class="pl-panel-head pl-panel-head--plain">CORE FEATURES</div>
+                  <div class="pl-simple-list">
+                    {FEAT.map((i, k) => (
+                      <a href={i.href} class="pl-simple-item">
+                        <span class="pl-simple-n">{String(k + 1).padStart(2, '0')}</span>
+                        <span class="pl-simple-tx"><span class="pl-simple-t">{i.t}</span><span class="pl-simple-d">{i.d}</span></span>
+                        <span class="pl-arrow">→</span>
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {t.key === 'resources' && (
+                <div class="pl-simple pl-simple--res">
+                  {RES.map((g) => (
+                    <div class="pl-simple-group">
+                      <div class="pl-panel-head pl-panel-head--plain">{g.t}</div>
+                      <div class="pl-simple-list">
+                        {g.items.map((i) => (
+                          <a href={i.href} class="pl-simple-item"><span class="pl-diamond"></span><span class="pl-simple-t" style="flex:1">{i.t}</span><span class="pl-arrow">→</span></a>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+            )}
           </div>
         </div>
       ))}
     </nav>
 
     <div class="pl-hd-actions">
-      <a href="#" class="pl-hd-signin">Sign in</a>
+      <a href="https://app.priceleap.ai/auth?redirect=%2Fprice-intelligence" class="pl-hd-signin">Sign in</a>
       <a href={L.demo} class="pl-hd-cta">Book a Demo</a>
       <button type="button" class="pl-burger" aria-label="Open menu" aria-expanded="false" data-burger>
         <span class="pl-burger-l pl-burger-1"></span>
@@ -145,7 +136,7 @@ const PROD_ICONS = ['intelligence', 'decision', 'shield', 'data', 'scrape', 'mat
       {[
         { key: 'product', t: 'Product', groups: [{ t: '', items: PRODUCT }] },
         { key: 'solutions', t: 'Solutions', groups: SOL },
-        { key: 'features', t: 'Features', groups: [{ t: 'Core features', items: FEAT }, { t: 'Platform Management', items: PLAT.map(p => ({ t: p.t, href: '#' })) }] },
+        { key: 'features', t: 'Features', groups: [{ t: '', items: FEAT }] },
         { key: 'pricing', t: 'Pricing', href: L.pricing },
         { key: 'resources', t: 'Resources', groups: RES.map(r => ({ t: r.t, items: r.items })) },
       ].map((m) => (
@@ -173,7 +164,7 @@ const PROD_ICONS = ['intelligence', 'decision', 'shield', 'data', 'scrape', 'mat
       ))}
     </div>
     <div class="pl-mob-foot">
-      <a href="#" class="pl-mob-foot-btn pl-mob-foot-ghost">Sign in</a>
+      <a href="https://app.priceleap.ai/auth?redirect=%2Fprice-intelligence" class="pl-mob-foot-btn pl-mob-foot-ghost">Sign in</a>
       <a href={L.demo} class="pl-mob-foot-btn pl-mob-foot-primary">Book a Demo</a>
     </div>
   </div>
@@ -260,6 +251,25 @@ const PROD_ICONS = ['intelligence', 'decision', 'shield', 'data', 'scrape', 'mat
   .pl-res-item { min-height: 46px; padding: 0 12px; border-radius: 11px; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 500; color: var(--pl-ink); transition: background .2s; }
   .pl-res-item:hover { background: var(--pl-cream); color: var(--pl-ink); }
   .pl-res-n { width: 28px; height: 28px; flex: none; border-radius: 8px; border: 1px solid var(--pl-line-soft); display: flex; align-items: center; justify-content: center; font-family: 'Geist Mono', monospace; font-size: 10px; color: var(--pl-accent-ink); }
+
+  /* Compact dropdowns (Features, Resources) — single card, no featured rail */
+  .pl-panel--simple { grid-template-columns: 1fr; background: var(--pl-surface); padding: 8px; }
+  .pl-panel--features { width: 440px; }
+  .pl-panel--resources { width: 560px; }
+  .pl-simple { display: flex; flex-direction: column; }
+  .pl-simple--res { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .pl-simple .pl-panel-head--plain { padding: 10px 12px 8px; }
+  .pl-simple-list { display: flex; flex-direction: column; gap: 2px; }
+  .pl-simple-item { position: relative; display: flex; align-items: center; gap: 11px; padding: 10px 12px; border-radius: 11px; color: var(--pl-ink); transition: background .18s; }
+  .pl-simple-item:hover { background: var(--pl-cream); color: var(--pl-ink); }
+  .pl-simple-n { flex: none; width: 20px; font-family: 'Geist Mono', monospace; font-size: 10.5px; color: var(--pl-accent-ink); }
+  .pl-simple-tx { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+  .pl-simple-t { font-size: 14px; font-weight: 600; }
+  .pl-simple-d { font-size: 12px; line-height: 1.4; color: var(--pl-muted); }
+  .pl-simple-item .pl-arrow { margin-left: auto; }
+  .pl-simple-item:hover .pl-arrow { opacity: 1; transform: translateX(0); }
+  .pl-simple--res .pl-simple-item .pl-diamond { width: 6px; height: 6px; background: var(--pl-faint-2); transition: background .18s ease, transform .18s ease; }
+  .pl-simple--res .pl-simple-item:hover .pl-diamond { background: var(--pl-accent); transform: rotate(45deg) scale(1.25); }
 
   .pl-featured { position: relative; background: var(--pl-cream); padding: 18px; display: flex; flex-direction: column; gap: 14px; overflow: hidden; }
   .pl-featured-card { position: relative; background: var(--pl-surface); border: 1px solid var(--pl-line); border-radius: 14px; padding: 14px; box-shadow: 0 18px 34px -26px rgba(60,30,15,.4); display: flex; flex-direction: column; gap: 10px; }
