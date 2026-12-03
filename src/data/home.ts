@@ -42,7 +42,7 @@ export const accuracySteps = [
   { icon: 'link', title: 'AI matching', desc: 'Exact, similar, and white-label products — even without barcodes.', metric: '1,204,860 matched' },
   { icon: 'user', title: 'Human quality control', desc: 'Every match reviewed by a trained QC analyst before it counts.', metric: '100% reviewed' },
   { icon: 'pulse', title: 'Anomaly detection', desc: 'Automated checks flag price and match outliers in real time.', metric: '312 outliers held' },
-  { icon: 'shield', title: 'Accuracy SLA in writing', desc: 'A contractual guarantee — not a marketing number.', metric: '[PLACEHOLDER]% guaranteed' },
+  { icon: 'shield', title: 'Accuracy SLA in writing', desc: 'A contractual guarantee — not a marketing number.', metric: '95% guaranteed' },
 ];
 
 export const accuracyItems = [

@@ -21,7 +21,6 @@ export { default as AnnouncementBar } from './nav/AnnouncementBar.astro';
 export { default as Breadcrumbs } from './nav/Breadcrumbs.astro';
 export { default as Dropdown } from './nav/Dropdown.astro';
 export { default as FilterBar } from './nav/FilterBar.astro';
-export { default as Header } from './nav/Header.astro';
 export { default as Logo } from './nav/Logo.astro';
 export { default as Pagination } from './nav/Pagination.astro';
 export { default as SearchOverlay } from './nav/SearchOverlay.astro';

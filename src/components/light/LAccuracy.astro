@@ -4,7 +4,7 @@ const stages = [
   { n:'01', t:'AI matching', d:'Exact, similar, and white-label products — even without barcodes.', stat:'1,20,4860 matched' },
   { n:'02', t:'Human quality control', d:'Every match reviewed by a trained QC analyst before it counts.', stat:'100% reviewed' },
   { n:'03', t:'Anomaly detection', d:'Automated checks flag price and match outliers in real time.', stat:'312 outliers held' },
-  { n:'04', t:'Accuracy SLA', d:'A contractual guarantee — not a marketing number.', stat:'[PLACEHOLDER]% guaranteed' },
+  { n:'04', t:'Accuracy SLA', d:'A contractual guarantee — not a marketing number.', stat:'95% guaranteed' },
 ];
 const checks = [
   { t:'Brand & model', by:'AI' },
@@ -87,7 +87,7 @@ const checks = [
         <div><div class="mono lacc__stat-lbl">MATCHES VERIFIED</div><div class="mono lacc__stat-val" data-lacc-verified>12,04,860</div></div>
         <div><div class="mono lacc__stat-lbl">HUMAN-REVIEWED</div><div class="mono lacc__stat-val">100%</div></div>
         <div><div class="mono lacc__stat-lbl">OUTLIERS HELD TODAY</div><div class="mono lacc__stat-val" style="color:#e08a00" data-lacc-held>312</div></div>
-        <div><div class="mono lacc__stat-lbl">ACCURACY SLA</div><div class="mono lacc__stat-val">[PLACEHOLDER]%</div></div>
+        <div><div class="mono lacc__stat-lbl">ACCURACY SLA</div><div class="mono lacc__stat-val">95%</div></div>
       </div>
     </div>
   </div>
@@ -96,7 +96,7 @@ const checks = [
   <div class="lacc__sla" data-reveal style="--i:2">
     <div class="lacc__sla-left">
       <span class="lacc__sla-ic">✓</span>
-      <span class="lacc__sla-text">Fewer than [PLACEHOLDER] matches is a false positive — backed by our SLA.</span>
+      <span class="lacc__sla-text">Fewer than 3 in 100 matches is a false positive — backed by our SLA.</span>
     </div>
     <a href="/book-a-demo" class="lacc__sla-link">Book a demo →</a>
   </div>
