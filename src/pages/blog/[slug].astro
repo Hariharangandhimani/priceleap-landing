@@ -95,29 +95,29 @@ const jsonLd = [{
             <span class="bp-meta-sep"></span>
             <div class="bp-meta-items"><span>{article.publishedAt}</span><span>{article.readTime}</span></div>
           </div>
+          <aside aria-label="Summarize with AI" class="bp-ai bp-ai--below">
+            <div class="bp-ai-head">
+              <span class="bp-ai-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"></path></svg></span>
+              <div><div class="bp-ai-t">Summarize with AI</div><div class="bp-ai-d">Get the key points in your assistant of choice.</div></div>
+            </div>
+            <div class="bp-ai-tools">
+              {[
+                { t: 'ChatGPT', by: 'OPENAI', logo: 'openai', bg: 'var(--pl-ink)', href: `https://chatgpt.com/?q=${q}` },
+                { t: 'Claude', by: 'ANTHROPIC', logo: 'claude', bg: '#F5E6DA', href: `https://claude.ai/new?q=${q}` },
+                { t: 'Perplexity', by: 'PERPLEXITY AI', logo: 'perplexity', bg: '#E3F1F1', href: `https://www.perplexity.ai/search?q=${q}` },
+                { t: 'Gemini', by: 'GOOGLE', logo: 'gemini', bg: '#E8EEFB', href: `https://www.google.com/search?udm=50&q=${q}` },
+              ].map((a) => (
+                <a href={a.href} target="_blank" rel="noopener" class="bp-ai-tool">
+                  <span class="bp-ai-mk" style={`background:${a.bg}`}><img src={`/assets/ai/${a.logo}.svg`} alt="" width="16" height="16" style="display:block" /></span>
+                  <span style="min-width:0"><span class="bp-ai-tool-t">{a.t}</span><span class="bp-ai-tool-by">{a.by}</span></span>
+                  <span class="bp-ai-arrow">↗</span>
+                </a>
+              ))}
+            </div>
+          </aside>
         </div>
-        <aside aria-label="Summarize with AI" class="bp-ai">
-          <div class="bp-ai-head">
-            <span class="bp-ai-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"></path></svg></span>
-            <div><div class="bp-ai-t">Summarize with AI</div><div class="bp-ai-d">Get the key points in your assistant of choice.</div></div>
-          </div>
-          <div class="bp-ai-tools">
-            {[
-              { t: 'ChatGPT', by: 'OPENAI', logo: 'openai', bg: 'var(--pl-ink)', href: `https://chatgpt.com/?q=${q}` },
-              { t: 'Claude', by: 'ANTHROPIC', logo: 'claude', bg: '#F5E6DA', href: `https://claude.ai/new?q=${q}` },
-              { t: 'Perplexity', by: 'PERPLEXITY AI', logo: 'perplexity', bg: '#E3F1F1', href: `https://www.perplexity.ai/search?q=${q}` },
-              { t: 'Gemini', by: 'GOOGLE', logo: 'gemini', bg: '#E8EEFB', href: `https://www.google.com/search?udm=50&q=${q}` },
-            ].map((a) => (
-              <a href={a.href} target="_blank" rel="noopener" class="bp-ai-tool">
-                <span class="bp-ai-mk" style={`background:${a.bg}`}><img src={`/assets/ai/${a.logo}.svg`} alt="" width="16" height="16" style="display:block" /></span>
-                <span style="min-width:0"><span class="bp-ai-tool-t">{a.t}</span><span class="bp-ai-tool-by">{a.by}</span></span>
-                <span class="bp-ai-arrow">↗</span>
-              </a>
-            ))}
-          </div>
-        </aside>
+        {article.heroImage && (<div class="bp-hero-media"><img src={article.heroImage.src} alt={article.heroImage.alt} loading="eager" /></div>)}
       </div>
-      {article.heroImage && (<div class="bp-cover"><img src={article.heroImage.src} alt={article.heroImage.alt} width="1280" height="520" loading="eager" /></div>)}
     </div>
   </section>
 
@@ -256,8 +256,9 @@ const jsonLd = [{
   .bp-ai-tool-t { display: block; line-height: 1.2; }
   .bp-ai-tool-by { display: block; font-family: 'Geist Mono', monospace; font-size: 10px; color: var(--pl-faint); }
   .bp-ai-arrow { margin-left: auto; color: var(--pl-line-xstrong); font-size: 12px; }
-  .bp-cover { margin-top: clamp(28px,4vw,40px); border-radius: 20px; overflow: hidden; border: 1px solid var(--pl-line); aspect-ratio: 16 / 7; }
-  .bp-cover img { width: 100%; height: 100%; object-fit: cover; }
+  .bp-ai--below { margin-top: 28px; }
+  .bp-hero-media { border-radius: 20px; overflow: hidden; border: 1px solid var(--pl-line); background: var(--pl-cream); display: flex; align-items: flex-start; justify-content: center; }
+  .bp-hero-media img { display: block; width: 100%; height: auto; object-fit: contain; }
 
   .bp-body { max-width: 1280px; margin: 0 auto; padding: clamp(28px,4vw,48px) clamp(16px,4vw,40px) 0; display: grid; grid-template-columns: 1fr; gap: clamp(24px,3.4vw,48px); align-items: start; }
   .bp-toc { display: none; }
