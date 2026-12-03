@@ -1,0 +1,174 @@
+{
+  "redirects": [
+    {
+      "source": "/faq/amazon-push",
+      "destination": "/faq",
+      "type": 301
+    },
+    {
+      "source": "/faq/amazon-push/",
+      "destination": "/faq",
+      "type": 301
+    },
+    {
+      "source": "/faq/automate-vs-review",
+      "destination": "/faq",
+      "type": 301
+    },
+    {
+      "source": "/faq/automate-vs-review/",
+      "destination": "/faq",
+      "type": 301
+    },
+    {
+      "source": "/faq/cancel-anytime",
+      "destination": "/faq",
+      "type": 301
+    },
+    {
+      "source": "/faq/cancel-anytime/",
+      "destination": "/faq",
+      "type": 301
+    },
+    {
+      "source": "/faq/catalog-connect",
+      "destination": "/faq",
+      "type": 301
+    },
+    {
+      "source": "/faq/catalog-connect/",
+      "destination": "/faq",
+      "type": 301
+    },
+    {
+      "source": "/faq/data-collection",
+      "destination": "/faq",
+      "type": 301
+    },
+    {
+      "source": "/faq/data-collection/",
+      "destination": "/faq",
+      "type": 301
+    },
+    {
+      "source": "/faq/data-security",
+      "destination": "/faq",
+      "type": 301
+    },
+    {
+      "source": "/faq/data-security/",
+      "destination": "/faq",
+      "type": 301
+    },
+    {
+      "source": "/faq/erp-integration",
+      "destination": "/faq",
+      "type": 301
+    },
+    {
+      "source": "/faq/erp-integration/",
+      "destination": "/faq",
+      "type": 301
+    },
+    {
+      "source": "/faq/free-trial",
+      "destination": "/faq",
+      "type": 301
+    },
+    {
+      "source": "/faq/free-trial/",
+      "destination": "/faq",
+      "type": 301
+    },
+    {
+      "source": "/faq/how-many-skus",
+      "destination": "/faq",
+      "type": 301
+    },
+    {
+      "source": "/faq/how-many-skus/",
+      "destination": "/faq",
+      "type": 301
+    },
+    {
+      "source": "/faq/how-much",
+      "destination": "/faq",
+      "type": 301
+    },
+    {
+      "source": "/faq/how-much/",
+      "destination": "/faq",
+      "type": 301
+    },
+    {
+      "source": "/faq/marketplace-coverage",
+      "destination": "/faq",
+      "type": 301
+    },
+    {
+      "source": "/faq/marketplace-coverage/",
+      "destination": "/faq",
+      "type": 301
+    },
+    {
+      "source": "/faq/priceleap-vs-monitoring",
+      "destination": "/faq",
+      "type": 301
+    },
+    {
+      "source": "/faq/priceleap-vs-monitoring/",
+      "destination": "/faq",
+      "type": 301
+    },
+    {
+      "source": "/faq/setup-fees",
+      "destination": "/faq",
+      "type": 301
+    },
+    {
+      "source": "/faq/setup-fees/",
+      "destination": "/faq",
+      "type": 301
+    },
+    {
+      "source": "/faq/shopify-integration",
+      "destination": "/faq",
+      "type": 301
+    },
+    {
+      "source": "/faq/shopify-integration/",
+      "destination": "/faq",
+      "type": 301
+    },
+    {
+      "source": "/faq/technical-required",
+      "destination": "/faq",
+      "type": 301
+    },
+    {
+      "source": "/faq/technical-required/",
+      "destination": "/faq",
+      "type": 301
+    },
+    {
+      "source": "/faq/time-to-start",
+      "destination": "/faq",
+      "type": 301
+    },
+    {
+      "source": "/faq/time-to-start/",
+      "destination": "/faq",
+      "type": 301
+    },
+    {
+      "source": "/faq/what-is-priceleap",
+      "destination": "/faq",
+      "type": 301
+    },
+    {
+      "source": "/faq/what-is-priceleap/",
+      "destination": "/faq",
+      "type": 301
+    }
+  ]
+}
