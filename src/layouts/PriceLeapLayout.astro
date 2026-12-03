@@ -23,6 +23,29 @@ const {
 
 const site = 'https://priceleap.ai';
 const canonicalUrl = canonical ?? new URL(Astro.url.pathname, site).href;
+
+// Sitewide entity graph — emitted on every page so search engines can
+// resolve the PriceLeap brand (knowledge panel / sitelinks eligibility).
+const siteSchema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    '@id': `${site}/#organization`,
+    name: 'PriceLeap',
+    url: `${site}/`,
+    logo: { '@type': 'ImageObject', url: new URL('/assets/priceleap-logo.png', site).href },
+    description:
+      'PriceLeap is pricing intelligence software for e-commerce and marketplaces — competitor price tracking, MAP/MSRP monitoring and margin-guarded dynamic pricing in one workspace.',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    '@id': `${site}/#website`,
+    name: 'PriceLeap',
+    url: `${site}/`,
+    publisher: { '@id': `${site}/#organization` },
+  },
+];
 ---
 <!doctype html>
 <html lang="en">
@@ -49,7 +72,7 @@ const canonicalUrl = canonical ?? new URL(Astro.url.pathname, site).href;
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
 
-    {jsonLd.map((data) => (
+    {[...siteSchema, ...jsonLd].map((data) => (
       <script type="application/ld+json" set:html={JSON.stringify(data)} />
     ))}
     <slot name="head" />
