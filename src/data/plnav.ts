@@ -13,6 +13,7 @@ export const L = {
   terms: '/terms',
   blog: '/blog',
   glossary: '/glossary',
+  learn: '/learn',
   pricing: '/pricing',
   faq: '/faq',
   demo: '/book-a-demo',
@@ -91,7 +92,7 @@ export const PLAT = [
 export const RES: { t: string; items: MenuItem[] }[] = [
   { t: 'RESOURCES', items: [
     { t: 'Blog', href: L.blog }, { t: 'Case studies', href: '#' }, { t: 'Glossary', href: L.glossary },
-    { t: 'Ebooks & Guide', href: '#' }, { t: 'Help Center', href: '#' }, { t: 'Academy', href: '#' } ] },
+    { t: 'Ebooks & Guide', href: '#' }, { t: 'Help Center', href: '#' }, { t: 'Academy', href: L.learn } ] },
   { t: 'COMPANY', items: [
     { t: 'About Us', href: L.about }, { t: 'Customer Testimonials', href: '#' }, { t: 'Data Compliance', href: L.privacy },
     { t: 'Careers', href: '#' }, { t: 'Partners', href: '#' }, { t: 'Contact Us', href: L.contact } ] },
@@ -117,11 +118,11 @@ export const TOP: { key: string; label: string; href?: string }[] = [
 // Footer columns
 export const FOOTER_COLS: { t: string; items: MenuItem[] }[] = [
   { t: 'PRODUCT', items: [
-    { t: 'Price Intelligence', href: L.pie }, { t: 'Decision Engine', href: '#' }, { t: 'Dynamic Pricing', href: L.dps }, { t: 'PriceLeap Agent', href: '#' }, { t: 'Reports', href: '#' } ] },
+    { t: 'Price Intelligence', href: L.pie }, { t: 'Decision Engine', href: L.dps }, { t: 'Dynamic Pricing', href: L.dps }, { t: 'PriceLeap Agent', href: '#' }, { t: 'Reports', href: '#' } ] },
   { t: 'SOLUTIONS', items: [
-    { t: 'E-commerce brands', href: L.ecom }, { t: 'Marketplace sellers', href: '#' }, { t: 'Retailers', href: L.ret }, { t: 'D2C stores', href: '#' }, { t: 'MAP monitoring', href: '#' } ] },
+    { t: 'E-commerce brands', href: L.ecom }, { t: 'Marketplace sellers', href: L.solMarketplace }, { t: 'Retailers', href: L.ret }, { t: 'D2C stores', href: '#' }, { t: 'MAP monitoring', href: '#' } ] },
   { t: 'RESOURCES', items: [
-    { t: 'Blog', href: L.blog }, { t: 'Glossary', href: L.glossary }, { t: 'FAQ', href: L.faq }, { t: 'Integrations', href: '#' }, { t: 'API docs', href: '#' } ] },
+    { t: 'Blog', href: L.blog }, { t: 'Glossary', href: L.glossary }, { t: 'Learn', href: L.learn }, { t: 'FAQ', href: L.faq }, { t: 'API docs', href: '#' } ] },
   { t: 'COMPANY', items: [
     { t: 'About', href: L.about }, { t: 'Customers', href: '#' }, { t: 'Careers', href: '#' }, { t: 'Contact', href: L.contact }, { t: 'Book a demo', href: L.demo } ] },
   { t: 'LEGAL', items: [
