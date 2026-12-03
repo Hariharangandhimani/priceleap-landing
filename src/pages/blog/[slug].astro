@@ -19,8 +19,21 @@ export function getStaticPaths() {
 const { article } = Astro.props as { article: Article };
 const articles = blogData.articles as Article[];
 
-const toc = (article.headings || []).filter((h) => h.level === 2);
 const initials = (name: string) => name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+const slugify = (s: string) => s.toLowerCase().replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, ' ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
+
+// Build the TOC from level-2 headings, falling back to level-3 when a post has no h2s
+// (many scraped posts only use h3). Generate stable ids from the title since the
+// stored ids are blank, and inject the same ids into the content headings below so
+// the anchors actually resolve.
+const rawHeadings = article.headings || [];
+const tocSource = rawHeadings.filter((h) => Number(h.level) === 2);
+const toc = (tocSource.length ? tocSource : rawHeadings.filter((h) => Number(h.level) === 3))
+  .map((h) => ({ ...h, id: h.id && h.id.length ? h.id : slugify(h.title) }));
+
+// Add matching id attributes to h2/h3 in the content (skip any that already have one).
+const contentHtml = (article.contentHtml || '').replace(/<(h[23])([^>]*)>([\s\S]*?)<\/\1>/g, (m, tag, attrs, inner) =>
+  /\bid=/.test(attrs) ? m : `<${tag}${attrs} id="${slugify(inner)}">${inner}</${tag}>`);
 
 let related = (article.relatedArticles || []).slice(0, 3);
 if (related.length < 3) {
@@ -116,9 +129,9 @@ const jsonLd = [{
       </aside>
     )}
 
-    <div style="min-width:0">
+    <div class="bp-main" style="min-width:0">
       <article class="bp-article">
-        <div class="bp-prose" set:html={article.contentHtml} />
+        <div class="bp-prose" set:html={contentHtml} />
 
         <div class="bp-sharebar">
           <div class="bp-tags">
@@ -304,8 +317,10 @@ const jsonLd = [{
   @media (min-width: 1000px) { .bp-hero-grid2 { grid-template-columns: minmax(0,1.5fr) minmax(0,1fr); } }
   @media (min-width: 1100px) {
     .bp-body { grid-template-columns: 240px minmax(0,1fr) 290px; }
-    .bp-toc { display: flex; flex-direction: column; gap: 12px; position: sticky; top: 88px; align-self: start; }
-    .bp-cta-aside { display: block; position: sticky; top: 88px; align-self: start; }
+    /* Pin each child to its column so the layout never collapses when a post has no TOC. */
+    .bp-toc { grid-column: 1; display: flex; flex-direction: column; gap: 12px; position: sticky; top: 88px; align-self: start; }
+    .bp-main { grid-column: 2; }
+    .bp-cta-aside { grid-column: 3; display: block; position: sticky; top: 88px; align-self: start; }
   }
   @media (max-width: 720px) { .bp-author-card { grid-template-columns: 1fr; } }
 </style>
