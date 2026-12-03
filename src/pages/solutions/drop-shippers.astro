@@ -68,7 +68,13 @@ const jsonLd = [{
     { '@type': 'Question', name: 'What if a supplier sets a MAP?', acceptedAnswer: { '@type': 'Answer', text: 'Add the MAP to the product. priceleap.ai warns you before a SmartPrice recommendation would go below it, and alerts you if your own price drops under MAP.' } },
     { '@type': 'Question', name: 'We sell print-on-demand. Does this apply?', acceptedAnswer: { '@type': 'Answer', text: 'Yes, for any product with listings you can compare against. Track the closest equivalents to your designs, add your print and shipping cost, and set the floor on that total.' } },
   ],
-}];
+}, {
+  "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: "https://priceleap.ai/" },
+    { "@type": "ListItem", position: 2, name: "Solutions", item: "https://priceleap.ai/solutions/" },
+    { "@type": "ListItem", position: 3, name: "Drop Shippers", item: "https://priceleap.ai/solutions/drop-shippers" },
+  ] },
+];
 ---
 <PriceLeapLayout
   title="Dropshipping Price Monitoring Software | priceleap.ai"

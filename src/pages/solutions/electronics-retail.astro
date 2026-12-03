@@ -50,7 +50,13 @@ const jsonLd = [{
     { '@type': 'Question', name: 'How quickly can I add a new model?', acceptedAnswer: { '@type': 'Answer', text: 'Paste the new model’s product URL into its group. Use Fetch now on the group for an immediate price check, and set a price drop alert to catch the first cut after launch.' } },
     { '@type': 'Question', name: 'Which electronics categories can I track?', acceptedAnswer: { '@type': 'Answer', text: 'Any model with a product page you can link to, from TVs to headphones. Group them by category so each line gets its own competitor set, schedule and rules.' } },
   ],
-}];
+}, {
+  "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: "https://priceleap.ai/" },
+    { "@type": "ListItem", position: 2, name: "Solutions", item: "https://priceleap.ai/solutions/" },
+    { "@type": "ListItem", position: 3, name: "Electronics Retail", item: "https://priceleap.ai/solutions/electronics-retail" },
+  ] },
+];
 ---
 <PriceLeapLayout
   title="Electronics Price Monitoring Software | priceleap.ai"
