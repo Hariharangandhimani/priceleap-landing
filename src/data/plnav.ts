@@ -36,6 +36,9 @@ export const L = {
   featRrp: '/features/recommended-retail-price',
   prodPricingEngine: '/product/pricing-engine',
   prodMargin: '/product/margin-protection',
+  aiPriceOpt: '/ai-platform/price-optimization',
+  solMarketplace: '/solutions/marketplace-sellers',
+  roleProduct: '/solutions/product-managers',
 };
 
 export type MenuItem = { t: string; d?: string; href: string };
@@ -48,7 +51,7 @@ export const PRODUCT: MenuItem[] = [
   { t: 'Price Scraping', d: 'Managed extraction from any marketplace or store.', href: L.scraping },
   { t: 'Product Matching', d: 'AI matching with human QC on every SKU.', href: L.matching },
   { t: 'Price Engine', d: 'The core engine behind every price recommendation.', href: L.prodPricingEngine },
-  { t: 'Price Optimization', d: 'Find the price that balances volume and margin.', href: '#' },
+  { t: 'Price Optimization', d: 'Price targets inside your margin limits', href: L.aiPriceOpt },
   { t: 'Predictive Pricing', d: 'Forecast market moves before they happen.', href: L.predictive },
 ];
 
@@ -56,9 +59,9 @@ export type SolGroup = { t: string; d: string; items: MenuItem[] };
 export const SOL: SolGroup[] = [
   { t: 'By Industry', d: 'Built for your market', items: [
     { t: 'For Retailers', href: L.ret }, { t: 'For Ecommerce', href: L.ecom }, { t: 'For Brands & Manufacturers', href: L.solBrands },
-    { t: 'For Marketplace Sellers', href: '#' }, { t: 'For Electronics Retail', href: L.solElectronics }, { t: 'Automotive Parts & Accessories', href: L.solAuto }, { t: 'For Drop Shippers', href: L.solDrop } ] },
+    { t: 'For Marketplace Sellers', href: L.solMarketplace }, { t: 'For Electronics Retail', href: L.solElectronics }, { t: 'Automotive Parts & Accessories', href: L.solAuto }, { t: 'For Drop Shippers', href: L.solDrop } ] },
   { t: 'By Role', d: 'Built for your team', items: [
-    { t: 'Category Managers', href: L.roleCategory }, { t: 'Pricing Managers', href: L.rolePricing }, { t: 'Product Managers', href: '#' },
+    { t: 'Category Managers', href: L.roleCategory }, { t: 'Pricing Managers', href: L.rolePricing }, { t: 'Product Managers', href: L.roleProduct },
     { t: 'Marketing Managers', href: L.roleMarketing }, { t: 'Ecommerce Managers', href: L.roleEcom }, { t: 'Revenue Managers', href: L.roleRevenue }, { t: 'Merchandising Managers', href: L.roleMerch } ] },
   { t: 'By Need', d: 'Built for your goal', items: [
     { t: 'Price Tracking', href: L.ecom }, { t: 'MAP Monitoring', href: '#' }, { t: 'Price Intelligence', href: L.pie } ] },

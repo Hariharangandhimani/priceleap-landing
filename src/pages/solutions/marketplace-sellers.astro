@@ -1,0 +1,336 @@
+---
+// Native Astro port of the delivered "Marketplace Sellers" solution page.
+// Static initial render (tick 0) + the 1.6s loop in vanilla JS: hero agent prompt
+// highlight + answer, buy-box example, problems, 4-step solution, why-cards
+// (buy-box/marketplaces/agent), core-feature listing + rivals + alert; FAQ; reveal.
+import PriceLeapLayout from '../../layouts/PriceLeapLayout.astro';
+
+// /integrations has no page on this site yet -> '#'.
+const R = { margin: '/product/margin-protection', integrations: '#', demo: '/book-a-demo' };
+
+const chips = ['Buy Box status from Seller Central', 'Floor and ceiling on every rule', 'Recommendations you approve'];
+
+const answers: [string, [string, string, string][]][] = [
+  ['BIGGEST PRICE DROPS · 7D', [['Rival B · Walmart', '−8.4%', '#C2410C'], ['Rival A · Amazon', '−3.1%', '#C2410C']]],
+  ['COMPETITOR OOS', [['Rival C · eBay', 'Out of stock', '#7F7066'], ['Rival D · Target Plus', 'Out of stock', '#7F7066']]],
+  ['SET AN ALERT', [['Price drop > 5%', 'Email + Slack', '#1C130E'], ['Rival out of stock', 'In-app', '#1C130E']]],
+  ['WEEKLY SUMMARY', [['Prices down', '14', '#C2410C'], ['Prices up', '6', '#1E7A3D']]],
+];
+const an0 = answers[0];
+
+// buy-box example (section 2) — tick 0 => bbPh 0, not lost
+const bb0 = [{ n: 'You', p: '$24.99', has: true }, { n: 'Rival seller', p: '$25.49', has: false }].map((b) => ({ n: b.n, p: b.p, tagD: b.has ? 'flex' : 'none', fw: b.has ? 600 : 400, bg: b.has ? '#FFFFFF' : 'transparent', bc: b.has ? '#1C130E' : '#EFE3DA' }));
+
+const probText = ["A rival seller undercuts you by a few cents, takes the Buy Box, and you only notice when the day's orders come in short.", 'Native marketplace repricers only see the marketplace. Your rivals are also selling on other channels at different prices.', 'Blanket “beat the lowest price” rules win the box and lose the margin, especially once fees and shipping are counted.', "Out-of-stock rivals and new entrants change who you're up against, and none of it shows up in a spreadsheet."];
+const problems = probText.map((t, i) => ({ t, n: '0' + (i + 1), bb: i < 3 ? '1px solid #F5ECE5' : 'none', bg: i === 0 ? '#FFF9F4' : '#FFFFFF', nc: i === 0 ? '#F7631E' : '#E2D3C8' }));
+
+const stepData: [string, string][] = [['Track rival listings', 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6'], ['See your Buy Box status', 'M3 4h2l2.4 11h11L21 7H6M9 20a1 1 0 1 0 0-2a1 1 0 1 0 0 2M18 20a1 1 0 1 0 0-2a1 1 0 1 0 0 2'], ['Set your floor and ceiling', 'M4 6h16M4 18h16M8 6v12M16 6v12'], ['Approve the recommended price', 'M8 12l3 3 5-5M12 22a10 10 0 1 0 0-20a10 10 0 1 0 0 20']];
+const steps = stepData.map(([t, ico], i) => { const on = i === 0; return { t, ico, n: String(i + 1), bg: on ? '#FFFFFF' : '#FFFCF9', bc: on ? '#FFD8BE' : '#EFE3DA', nb: on ? '#1C130E' : '#FFFFFF', nbc: on ? '#1C130E' : '#EFE3DA', nc: on ? '#FFFFFF' : '#C2410C', sh: on ? '0 0 0 6px rgba(247,99,30,.14)' : 'none' }; });
+
+const bbList0 = ['[Listing A]', '[Listing B]', '[Listing C]'].map((n, i) => { const won = i !== 0; return { n, s: won ? 'WON' : 'LOST', bg: won ? '#EAF6EE' : '#FDECEB', bc: won ? '#BFE5CC' : '#F5C6C3', c: won ? '#1E7A3D' : '#B42318' }; });
+const mkts0 = [['Amazon', '#F59E0B', '$24.95', 'In stock'], ['Walmart', '#2563EB', '$23.80', 'In stock'], ['eBay', '#EF4444', '$25.10', 'Out'], ['Target Plus', '#DC2626', '$24.49', 'In stock']].map(([n, dot, p, sx], i) => ({ n, dot, p, s: sx, sc: sx === 'Out' ? '#B42318' : '#1E7A3D', bg: i === 0 ? '#FFFFFF' : '#FFFCF9', bc: i === 0 ? '#FFD8BE' : '#F5ECE5' }));
+const rivals0 = [['Rival A · Amazon', '#F59E0B', '$51.99', 'In stock', '2 min'], ['Rival B · Walmart', '#2563EB', '$48.90', 'In stock', '5 min'], ['Rival C · eBay', '#EF4444', '$52.00', 'Out of stock', '8 min']].map(([n, dot, p, sx, t], i) => ({ n, dot, p, s: sx, t, pc: '#1C130E', sc: sx.startsWith('Out') ? '#B42318' : '#1E7A3D', bg: i === 0 ? '#FFF9F4' : '#FFFFFF' }));
+
+const fqRaw: [string, string, string, string, string][] = [
+  ['Where does Buy Box status come from?', 'From your Amazon Seller Central connection, which syncs your listings, prices, inventory and Buy Box status into priceleap.ai.', '', '', ''],
+  ['Will a recommendation ever go below my costs?', 'No. Each rule has a ', ' set on total cost, and SmartPrice stays between them. Your team decides what goes live on the marketplace.', 'floor and ceiling', R.margin],
+  ['Which marketplaces can I track?', 'Track rival listings by pasting their product URLs, and ', ' on Amazon, Walmart, eBay and Target Plus to bring in your own listings.', 'connect seller accounts', R.integrations],
+  ['Can I ask which rival prices dropped this week?', 'Yes. Open the Agent from any page and pick Biggest price drops, or type the question. Check the answer before you act on it.', '', '', ''],
+];
+const faqs = fqRaw.map(([q, a1, a2, lt, lh], i) => ({ q, a1, a2: a2 || '', lt: lt || '', lh: lh || '#', ld: lt ? 'inline' : 'none', open: i === 0, n: '0' + (i + 1) }));
+
+const site = 'https://priceleap.ai';
+const jsonLd = [
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: fqRaw.map(([q, a1, a2, lt]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: (a1 + (lt ? lt + a2 : '')).trim() } })) },
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: site + '/' },
+    { '@type': 'ListItem', position: 2, name: 'Solutions', item: site + '/solutions/' },
+    { '@type': 'ListItem', position: 3, name: 'Marketplace Sellers', item: site + '/solutions/marketplace-sellers' },
+  ] },
+];
+---
+<PriceLeapLayout
+  title="Marketplace Price Monitoring for Sellers | priceleap.ai"
+  description="Track rival listings on Amazon, Walmart, eBay and Target Plus, see your Amazon Buy Box status, and get price recommendations you approve. Book a Demo."
+  jsonLd={jsonLd}
+>
+  <div class="ms" style="min-height:100vh;background:#FFFCF9;overflow-x:clip">
+
+    <!-- 01 HERO -->
+    <section style="position:relative;border-bottom:1px solid #EFE3DA;overflow:hidden">
+      <div aria-hidden="true" style="position:absolute;inset:0;background-image:linear-gradient(#F5ECE5 1px,transparent 1px),linear-gradient(90deg,#F5ECE5 1px,transparent 1px);background-size:56px 56px;-webkit-mask-image:radial-gradient(ellipse 60% 80% at 78% 40%,#000 10%,transparent 72%);mask-image:radial-gradient(ellipse 60% 80% at 78% 40%,#000 10%,transparent 72%);pointer-events:none"></div>
+      <div aria-hidden="true" style="position:absolute;right:-8%;top:-20%;width:720px;height:640px;background:radial-gradient(closest-side,rgba(247,99,30,.10),transparent);pointer-events:none"></div>
+      <div class="ms-hero" style="position:relative;max-width:1280px;margin:0 auto;padding:clamp(40px,6vw,84px) clamp(16px,4vw,40px) clamp(48px,6vw,88px);display:grid;gap:clamp(36px,5vw,72px);align-items:center">
+        <div style="min-width:0;display:flex;flex-direction:column;gap:20px">
+          <span style="display:inline-flex;align-items:center;gap:8px;font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#C2410C"><span style="width:7px;height:7px;border-radius:2px;background:#F7631E;transform:rotate(45deg)"></span>For Marketplace Sellers</span>
+          <h1 style="margin:0;font-family:Geist,sans-serif;font-size:clamp(36px,4.8vw,62px);line-height:1.03;letter-spacing:-.045em;color:#1C130E;text-wrap:balance"><span style="font-weight:700">Marketplace price monitoring</span><span style="font-weight:400"> for Amazon, Walmart and eBay sellers</span></h1>
+          <p style="margin:0;max-width:580px;font-size:18px;line-height:1.65;color:#3A302A;text-wrap:pretty">priceleap.ai tracks the rival listings you choose and brings in your own listings, stock and Amazon Buy Box status when you connect your seller account. SmartPrice then recommends a price inside the floor and ceiling you set.</p>
+          <p style="margin:0;font-size:15px;font-weight:500;color:#1C130E">Competitor prices, Buy Box status and price recommendations in one view.</p>
+          <a href={R.demo} style="align-self:flex-start;height:50px;padding:0 24px;display:inline-flex;align-items:center;border-radius:12px;background:linear-gradient(135deg,#F2421B 0%,#F7631E 50%,#FB8A2E 100%);color:#FFFFFF;font-family:Geist,sans-serif;font-weight:500;font-size:15px;box-shadow:0 12px 26px -12px rgba(247,99,30,.85)">Book a Demo</a>
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            {chips.map((c) => (<span style="height:34px;padding:0 14px;display:flex;align-items:center;gap:8px;border-radius:999px;background:#FFFFFF;border:1px solid #EFE3DA;font-size:13.5px;color:#1C130E"><span style="width:18px;height:18px;border-radius:50%;background:#1C130E;color:#FFFFFF;font-size:9px;display:flex;align-items:center;justify-content:center">✓</span>{c}</span>))}
+          </div>
+        </div>
+        <figure style="margin:0 auto;min-width:0;width:100%;max-width:460px;position:relative">
+          <div style="background:#FFFFFF;border:1px solid #EFE3DA;border-radius:22px;overflow:hidden;box-shadow:0 48px 90px -52px rgba(60,30,15,.45),0 0 0 6px rgba(255,255,255,.7)">
+            <div style="position:relative">
+              <img src="/assets/ms-01-agent.png" alt="priceleap.ai Agent panel with quick prompts for biggest price drops, competitor out of stock, set an alert and weekly summary" width="776" height="552" style="display:block;width:100%;height:auto" />
+              <span aria-hidden="true" data-ms-pr style="position:absolute;left:13.5%;top:70.6%;width:36%;height:9.5%;border-radius:999px;border:2px solid #F7631E;box-shadow:0 0 0 5px rgba(247,99,30,.12);transition:all .5s cubic-bezier(.2,.7,.2,1);pointer-events:none"></span>
+            </div>
+            <div style="margin:0 14px 14px;padding:12px 14px;border-radius:14px;background:#FFF9F4;border:1px solid #F5ECE5;animation:ms-in .4s ease">
+              <div style="display:flex;align-items:center;gap:8px;font-family:'Geist Mono',monospace;font-size:10px;letter-spacing:.06em;color:#7F7066"><span style="width:6px;height:6px;border-radius:50%;background:#F7631E;animation:ms-pulse 1.6s infinite"></span><span data-ms-ansk>{an0[0]}</span></div>
+              <div data-ms-ansrows>
+                {an0[1].map(([n, v, c], i) => (<div style={`margin-top:6px;display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:#1C130E;animation:ms-in .4s ease ${(i * 0.12).toFixed(2)}s both`}><span>{n}</span><span style={`font-family:'Geist Mono',monospace;color:${c}`}>{v}</span></div>))}
+              </div>
+            </div>
+          </div>
+          <figcaption style="margin-top:12px;display:flex;align-items:center;gap:8px;font-size:13.5px;color:#665A51"><span style="width:6px;height:6px;border-radius:2px;background:#F7631E;transform:rotate(45deg)"></span>Ask which rival prices dropped most this week</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 02 PROBLEM -->
+    <section style="border-bottom:1px solid #EFE3DA;background:#FFFFFF">
+      <div class="ms-split" style="max-width:1180px;margin:0 auto;padding:clamp(64px,8vw,112px) clamp(16px,4vw,40px);display:grid;gap:clamp(32px,5vw,72px);align-items:start">
+        <div data-reveal class="ms-sticky" style="top:96px;display:flex;flex-direction:column;gap:16px">
+          <span style="display:inline-flex;align-items:center;gap:8px;font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#C2410C"><span style="width:7px;height:7px;border-radius:2px;background:#F7631E"></span>The problem</span>
+          <h2 style="margin:0;font-family:Geist,sans-serif;font-size:clamp(30px,3.8vw,46px);line-height:1.06;letter-spacing:-.035em;color:#1C130E;text-wrap:balance"><span style="font-weight:400">Marketplace prices </span><span style="font-weight:700">move without you</span></h2>
+          <div aria-hidden="true" style="margin-top:8px;padding:16px;border-radius:18px;border:1px solid #EFE3DA;background:#FFF9F4;display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;justify-content:space-between;font-family:'Geist Mono',monospace;font-size:10px;letter-spacing:.08em;color:#7F7066"><span>BUY BOX · EXAMPLE</span><span data-ms-bbtime>09:00</span></div>
+            {bb0.map((b) => (<div data-ms-bb style={`display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:${b.bg};border:1px solid ${b.bc};transition:all .4s`}><span style={`display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:${b.fw};color:#1C130E`}>{b.n}<span data-ms-bbtag style={`display:${b.tagD};height:20px;padding:0 7px;align-items:center;border-radius:5px;background:#1C130E;font-family:'Geist Mono',monospace;font-size:9.5px;color:#FFFFFF`}>BUY BOX</span></span><span data-ms-bbp style="font-family:'Geist Mono',monospace;font-size:13px;color:#1C130E">{b.p}</span></div>))}
+          </div>
+        </div>
+        <div data-reveal style="display:flex;flex-direction:column;border:1px solid #EFE3DA;border-radius:22px;overflow:hidden;background:#FFFFFF">
+          {problems.map((p) => (<div data-ms-prob style={`display:grid;grid-template-columns:54px minmax(0,1fr);gap:16px;align-items:start;padding:22px;border-bottom:${p.bb};background:${p.bg};transition:background .4s`}><span data-ms-probn style={`font-family:Geist,sans-serif;font-size:30px;font-weight:600;letter-spacing:-.04em;line-height:1;color:${p.nc};transition:color .4s`}>{p.n}</span><span style="font-size:16px;line-height:1.6;color:#1C130E">{p.t}</span></div>))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 SOLUTION -->
+    <section style="border-bottom:1px solid #EFE3DA;background:#FFF9F4">
+      <div style="max-width:1180px;margin:0 auto;padding:clamp(64px,8vw,112px) clamp(16px,4vw,40px)">
+        <div data-reveal style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:16px">
+          <span style="display:inline-flex;align-items:center;gap:8px;font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#C2410C"><span style="width:7px;height:7px;border-radius:2px;background:#F7631E"></span>The solution</span>
+          <h2 style="margin:0;font-family:Geist,sans-serif;font-size:clamp(30px,3.8vw,46px);line-height:1.06;letter-spacing:-.035em;color:#1C130E;text-wrap:balance"><span style="font-weight:400">How marketplace price monitoring </span><span style="font-weight:700">works</span></h2>
+          <p style="margin:0;max-width:760px;font-size:16.5px;line-height:1.65;color:#3A302A">Add the rival listings you compete with on each marketplace, and connect your seller accounts to bring in your own listings, plus Buy Box status from Amazon. priceleap.ai checks prices and stock on a schedule, applies your floor and ceiling, and recommends a price for your team to approve.</p>
+        </div>
+        <div data-reveal class="ms-steps" style="position:relative;margin-top:44px;display:grid;gap:12px">
+          <span aria-hidden="true" class="ms-stepline" style="position:absolute;left:12.5%;right:12.5%;top:52px;height:2px;background:#EFE3DA"><span data-ms-stepfill style="display:block;height:100%;width:0%;background:#1C130E;transition:width .6s ease"></span></span>
+          {steps.map((s) => (
+            <div data-ms-step style={`position:relative;background:${s.bg};border:1px solid ${s.bc};border-radius:20px;padding:22px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;transition:all .4s`}>
+              <span data-ms-stepn style={`position:relative;width:62px;height:62px;border-radius:18px;background:${s.nb};border:1.5px solid ${s.nbc};color:${s.nc};display:flex;align-items:center;justify-content:center;box-shadow:${s.sh};transition:all .4s`}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d={s.ico}></path></svg><span data-ms-stepnum style="position:absolute;top:-8px;right:-8px;width:22px;height:22px;border-radius:50%;background:#FFFFFF;border:1px solid #EFE3DA;font-family:'Geist Mono',monospace;font-size:10.5px;color:#1C130E;display:flex;align-items:center;justify-content:center">{s.n}</span></span>
+              <span style="font-family:Geist,sans-serif;font-size:16.5px;font-weight:600;color:#1C130E">{s.t}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 WHY TEAMS PICK US -->
+    <section style="border-bottom:1px solid #EFE3DA;background:#FFFFFF">
+      <div style="max-width:1180px;margin:0 auto;padding:clamp(64px,8vw,112px) clamp(16px,4vw,40px)">
+        <div data-reveal style="display:flex;flex-direction:column;gap:16px">
+          <span style="display:inline-flex;align-items:center;gap:8px;font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#C2410C"><span style="width:7px;height:7px;border-radius:2px;background:#F7631E"></span>Why teams pick us</span>
+          <h2 style="margin:0;font-family:Geist,sans-serif;font-size:clamp(30px,3.8vw,46px);line-height:1.06;letter-spacing:-.035em;color:#1C130E"><span style="font-weight:400">Why marketplace sellers </span><span style="font-weight:700">use it</span></h2>
+        </div>
+        <div data-reveal class="ms-why" style="margin-top:40px;border:1px solid #EFE3DA;border-radius:24px;overflow:hidden;background:#EFE3DA;display:grid;gap:1px">
+          <div style="background:#FFFFFF;display:flex;flex-direction:column">
+            <div aria-hidden="true" style="height:160px;border-bottom:1px solid #F5ECE5;background:#FFFCF9;padding:18px 20px;display:flex;flex-direction:column;justify-content:center;gap:8px">
+              {bbList0.map((b) => (<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:10px;background:#FFFFFF;border:1px solid #F5ECE5"><span style="font-size:12.5px;color:#1C130E">{b.n}</span><span data-ms-bbl style={`height:20px;padding:0 7px;display:flex;align-items:center;gap:5px;border-radius:5px;background:${b.bg};border:1px solid ${b.bc};font-family:'Geist Mono',monospace;font-size:9.5px;color:${b.c};transition:all .4s`}><span data-ms-bbldot style={`width:5px;height:5px;border-radius:50%;background:${b.c}`}></span><span data-ms-bbls>{b.s}</span></span></div>))}
+            </div>
+            <div style="padding:24px;display:flex;flex-direction:column;gap:8px"><h3 style="margin:0;font-family:Geist,sans-serif;font-size:19px;font-weight:600;color:#1C130E">Buy Box status in view</h3><p style="margin:0;font-size:15px;line-height:1.6;color:#3A302A">Your Amazon listings' Buy Box status, synced from <a href={R.integrations} style="font-weight:600">Seller Central</a>.</p></div>
+          </div>
+          <div style="background:#FFFFFF;display:flex;flex-direction:column">
+            <div aria-hidden="true" style="height:160px;border-bottom:1px solid #F5ECE5;background:#FFFCF9;padding:18px 20px;display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:center">
+              {mkts0.map((m) => (<div data-ms-mkt style={`padding:9px 10px;border-radius:10px;background:${m.bg};border:1px solid ${m.bc};transition:all .4s`}><div style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#1C130E"><span style={`width:7px;height:7px;border-radius:50%;background:${m.dot}`}></span>{m.n}</div><div style="margin-top:3px;display:flex;justify-content:space-between;font-family:'Geist Mono',monospace;font-size:10.5px"><span style="color:#1C130E">{m.p}</span><span style={`color:${m.sc}`}>{m.s}</span></div></div>))}
+            </div>
+            <div style="padding:24px;display:flex;flex-direction:column;gap:8px"><h3 style="margin:0;font-family:Geist,sans-serif;font-size:19px;font-weight:600;color:#1C130E">Every marketplace in one view</h3><p style="margin:0;font-size:15px;line-height:1.6;color:#3A302A">Rival prices from Amazon, Walmart, eBay and Target Plus side by side, with stock for each.</p></div>
+          </div>
+          <div style="background:#FFFFFF;display:flex;flex-direction:column">
+            <div aria-hidden="true" style="height:160px;border-bottom:1px solid #F5ECE5;background:#FFFCF9;padding:18px 20px;display:flex;flex-direction:column;justify-content:center;gap:8px">
+              <span style="align-self:flex-end;max-width:85%;padding:8px 12px;border-radius:14px 14px 4px 14px;background:#1C130E;color:#FFFFFF;font-size:12.5px">Which rival prices dropped most this week?</span>
+              <span style="align-self:flex-start;max-width:85%;padding:8px 12px;border-radius:14px 14px 14px 4px;background:#FFFFFF;border:1px solid #EFE3DA;font-size:12.5px;color:#1C130E;display:flex;gap:4px;align-items:center;min-height:34px"><span data-ms-typing style="display:flex;gap:4px"><span style="width:6px;height:6px;border-radius:50%;background:#7F7066;animation:ms-dot 1.2s infinite"></span><span style="width:6px;height:6px;border-radius:50%;background:#7F7066;animation:ms-dot 1.2s .2s infinite"></span><span style="width:6px;height:6px;border-radius:50%;background:#7F7066;animation:ms-dot 1.2s .4s infinite"></span></span><span data-ms-answered style="display:none">Rival B on Walmart, <b style="color:#C2410C">−8.4%</b></span></span>
+            </div>
+            <div style="padding:24px;display:flex;flex-direction:column;gap:8px"><h3 style="margin:0;font-family:Geist,sans-serif;font-size:19px;font-weight:600;color:#1C130E">Ask the Agent</h3><p style="margin:0;font-size:15px;line-height:1.6;color:#3A302A">Quick answers like which rival prices dropped most this week, without filtering tables.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 CORE FEATURE -->
+    <section style="border-bottom:1px solid #EFE3DA;background:#FFF9F4">
+      <div class="ms-split2" style="max-width:1180px;margin:0 auto;padding:clamp(64px,8vw,112px) clamp(16px,4vw,40px);display:grid;gap:clamp(32px,5vw,64px);align-items:center">
+        <div data-reveal style="display:flex;flex-direction:column;gap:16px">
+          <span style="display:inline-flex;align-items:center;gap:8px;font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#C2410C"><span style="width:7px;height:7px;border-radius:2px;background:#F7631E"></span>Core feature</span>
+          <h2 style="margin:0;font-family:Geist,sans-serif;font-size:clamp(28px,3.6vw,44px);line-height:1.08;letter-spacing:-.035em;color:#1C130E;text-wrap:balance"><span style="font-weight:400">Your Buy Box status next to </span><span style="font-weight:700">rival prices</span></h2>
+          <h3 style="margin:8px 0 0;font-family:Geist,sans-serif;font-size:19px;font-weight:600;color:#1C130E">Buy Box status and rival offers</h3>
+          <p style="margin:0;font-size:16px;line-height:1.65;color:#3A302A">Connect Amazon Seller Central and your listings come in with price, stock and Buy Box status. Add rival listings, and their prices and stock sit beside yours.</p>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <span style="display:flex;gap:12px;font-size:15px;line-height:1.55;color:#1C130E"><span style="flex:none;margin-top:3px;width:18px;height:18px;border-radius:50%;background:#1C130E;color:#FFFFFF;font-size:9px;display:flex;align-items:center;justify-content:center">✓</span>Rival price, stock and last check per listing</span>
+            <span style="display:flex;gap:12px;font-size:15px;line-height:1.55;color:#1C130E"><span style="flex:none;margin-top:3px;width:18px;height:18px;border-radius:50%;background:#1C130E;color:#FFFFFF;font-size:9px;display:flex;align-items:center;justify-content:center">✓</span>An alert when a rival drops a price or runs out</span>
+          </div>
+        </div>
+        <div data-reveal style="min-width:0;position:relative">
+          <div style="background:#FFFFFF;border:1px solid #EFE3DA;border-radius:20px;overflow:hidden;box-shadow:0 40px 80px -52px rgba(60,30,15,.42)">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #F5ECE5;background:#FFF9F4"><span style="font-size:13.5px;font-weight:600;color:#1C130E">Your listing · Amazon</span><span data-ms-own style="height:24px;padding:0 9px;display:flex;align-items:center;gap:6px;border-radius:6px;background:#EAF6EE;border:1px solid #BFE5CC;font-family:'Geist Mono',monospace;font-size:10px;color:#1E7A3D;transition:all .4s"><span data-ms-owndot style="width:6px;height:6px;border-radius:50%;background:#1E7A3D"></span><span data-ms-ownt>BUY BOX WON</span></span></div>
+            <div style="padding:14px 16px;display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:12px;align-items:center;border-bottom:1px solid #F5ECE5"><span style="width:46px;height:46px;border-radius:11px;border:1px dashed #E2D3C8;background:repeating-linear-gradient(135deg,#FBF3EC 0 5px,#FFFCF9 5px 10px)"></span><span><span style="display:block;font-size:14px;font-weight:600;color:#1C130E">[Your product]</span><span style="font-family:'Geist Mono',monospace;font-size:10.5px;color:#7F7066">Stock 142 · synced from Seller Central</span></span><span style="font-family:Geist,sans-serif;font-size:18px;font-weight:600;color:#1C130E">[$49.99]</span></div>
+            <div style="padding:10px 16px;font-family:'Geist Mono',monospace;font-size:10px;letter-spacing:.08em;color:#7F7066;display:grid;grid-template-columns:minmax(0,1fr) 80px 90px 70px;gap:10px"><span>RIVAL OFFER</span><span>PRICE</span><span>STOCK</span><span style="text-align:right">CHECKED</span></div>
+            {rivals0.map((r) => (<div data-ms-rival style={`padding:11px 16px;border-top:1px solid #F5ECE5;display:grid;grid-template-columns:minmax(0,1fr) 80px 90px 70px;gap:10px;align-items:center;background:${r.bg};transition:background .4s`}><span style="display:flex;align-items:center;gap:8px;font-size:13px;color:#1C130E;min-width:0"><span style={`width:7px;height:7px;flex:none;border-radius:50%;background:${r.dot}`}></span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{r.n}</span></span><span data-ms-rivalp style={`font-family:'Geist Mono',monospace;font-size:12.5px;color:${r.pc}`}>{r.p}</span><span style={`font-size:12px;color:${r.sc}`}>{r.s}</span><span style="text-align:right;font-family:'Geist Mono',monospace;font-size:11px;color:#7F7066">{r.t}</span></div>))}
+          </div>
+          <div class="ms-alert" data-ms-alert style="display:none;position:absolute;right:-14px;bottom:-22px;width:240px;background:#FFFFFF;border:1px solid #FFD8BE;border-radius:14px;padding:10px 12px;box-shadow:0 24px 44px -24px rgba(60,30,15,.45)"><div style="font-family:'Geist Mono',monospace;font-size:9.5px;letter-spacing:.08em;color:#C2410C">PRICE DROP ALERT</div><div style="margin-top:3px;font-size:12.5px;color:#1C130E">Rival A dropped to $49.49 on Amazon.</div></div>
+          <p style="margin:34px 0 0;font-family:'Geist Mono',monospace;font-size:11px;color:#7F7066">Illustration. Screenshot: a listing with its Buy Box status (file to come from product)</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 FAQ -->
+    <section style="border-bottom:1px solid #EFE3DA;background:#FFFFFF">
+      <div class="ms-faqgrid" style="max-width:1180px;margin:0 auto;padding:clamp(64px,8vw,112px) clamp(16px,4vw,40px);display:grid;gap:clamp(28px,5vw,72px);align-items:start">
+        <h2 data-reveal class="ms-sticky" style="top:96px;margin:0;font-family:Geist,sans-serif;font-size:clamp(30px,3.8vw,46px);line-height:1.06;letter-spacing:-.035em;color:#1C130E"><span style="font-weight:400">Marketplace seller </span><span style="font-weight:700">FAQs</span></h2>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          {faqs.map((q) => (
+            <div class="ms-faq" class:list={[{ 'is-open': q.open }]} data-ms-faq style="background:#FFFFFF;border:1px solid #EFE3DA;border-radius:16px;overflow:hidden;transition:border-color .25s">
+              <button type="button" data-ms-faqbtn aria-expanded={q.open ? 'true' : 'false'} style="width:100%;border:none;background:transparent;cursor:pointer;display:flex;align-items:center;gap:14px;padding:18px 20px;text-align:left">
+                <span class="ms-faq-n" style="font-family:'Geist Mono',monospace;font-size:11px">{q.n}</span>
+                <h3 style="flex:1;margin:0;font-family:Geist,sans-serif;font-size:16.5px;font-weight:500;color:#1C130E">{q.q}</h3>
+                <span class="ms-faq-ic" style="flex:none;width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 5v14M5 12h14"></path></svg></span>
+              </button>
+              <div class="ms-faq-panel"><div style="overflow:hidden"><p style="margin:0;padding:0 20px 20px 52px;font-size:15px;line-height:1.65;color:#3A302A">{q.a1}<a href={q.lh} style={`display:${q.ld};font-weight:600`}>{q.lt}</a>{q.a2}</p></div></div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 07 CTA -->
+    <section style="padding:clamp(16px,3vw,28px)">
+      <div style="position:relative;max-width:1280px;margin:0 auto;overflow:hidden;background:#1C130E;border-radius:28px;padding:clamp(56px,8vw,96px) clamp(20px,4vw,48px);text-align:center">
+        <div aria-hidden="true" style="position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(ellipse 60% 70% at 50% 50%,#000 10%,transparent 75%);mask-image:radial-gradient(ellipse 60% 70% at 50% 50%,#000 10%,transparent 75%)"></div>
+        <div aria-hidden="true" style="position:absolute;left:50%;bottom:-240px;width:700px;height:420px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(247,99,30,.32),transparent)"></div>
+        <div data-reveal style="position:relative;display:flex;flex-direction:column;align-items:center;gap:24px">
+          <h2 style="margin:0;max-width:760px;font-family:Geist,sans-serif;font-size:clamp(30px,4.4vw,54px);line-height:1.05;letter-spacing:-.045em;color:#FFFFFF;text-wrap:balance"><span style="font-weight:400">See your rivals' prices </span><span style="font-weight:700">in a demo</span></h2>
+          <a href={R.demo} style="height:50px;padding:0 24px;display:inline-flex;align-items:center;border-radius:12px;background:linear-gradient(135deg,#F2421B 0%,#F7631E 50%,#FB8A2E 100%);color:#FFFFFF;font-family:Geist,sans-serif;font-weight:500;font-size:15px;box-shadow:0 12px 26px -12px rgba(247,99,30,.85)">Book a Demo</a>
+        </div>
+      </div>
+    </section>
+  </div>
+</PriceLeapLayout>
+
+<style>
+  .ms { background: #FFFCF9; overflow-x: clip; }
+  @keyframes ms-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes ms-pulse { 0% { box-shadow: 0 0 0 0 rgba(247,99,30,.5); } 100% { box-shadow: 0 0 0 9px rgba(247,99,30,0); } }
+  @keyframes ms-dot { 0%,80%,100% { opacity: .25; } 40% { opacity: 1; } }
+
+  .ms-hero { grid-template-columns: 1fr; }
+  @media (min-width: 1000px) { .ms-hero { grid-template-columns: minmax(0,1.1fr) minmax(0,.9fr); } }
+  .ms-split { grid-template-columns: 1fr; }
+  .ms-sticky { position: static; }
+  @media (min-width: 1000px) { .ms-split { grid-template-columns: minmax(0,.85fr) minmax(0,1.15fr); } .ms-sticky { position: sticky; } }
+  .ms-steps { grid-template-columns: 1fr; }
+  .ms-stepline { display: none; }
+  @media (min-width: 720px) { .ms-steps { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+  @media (min-width: 1000px) { .ms-steps { grid-template-columns: repeat(4,minmax(0,1fr)); } .ms-stepline { display: block; } }
+  .ms-why { grid-template-columns: 1fr; }
+  @media (min-width: 900px) { .ms-why { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+  .ms-split2 { grid-template-columns: 1fr; }
+  @media (min-width: 1000px) { .ms-split2 { grid-template-columns: minmax(0,.9fr) minmax(0,1.1fr); } }
+  .ms-faqgrid { grid-template-columns: 1fr; }
+  @media (min-width: 1000px) { .ms-faqgrid { grid-template-columns: minmax(0,.8fr) minmax(0,1.2fr); } }
+
+  .ms-faq-n { color: #B9A99C; }
+  .ms-faq.is-open .ms-faq-n { color: #C2410C; }
+  .ms-faq-ic { background: #FBF3EC; color: #1C130E; transform: rotate(0deg); transition: all .3s; }
+  .ms-faq.is-open .ms-faq-ic { background: #1C130E; color: #FFFFFF; transform: rotate(45deg); }
+  .ms-faq.is-open { border-color: #FFD8BE; }
+  .ms-faq-panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s ease; }
+  .ms-faq.is-open .ms-faq-panel { grid-template-rows: 1fr; }
+
+  [data-reveal] { opacity: 0; transform: translateY(18px); transition: opacity .6s cubic-bezier(.2,.7,.2,1), transform .6s cubic-bezier(.2,.7,.2,1); }
+  [data-reveal].is-in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .ms *, .ms *::before, .ms *::after { animation: none !important; transition: none !important; } [data-reveal] { opacity: 1 !important; transform: none !important; } }
+</style>
+
+<script>
+  const root = document.querySelector('.ms') as HTMLElement | null;
+  if (root) {
+    const qa = (s: string) => Array.from(root.querySelectorAll(s)) as HTMLElement[];
+    const pr = root.querySelector('[data-ms-pr]') as HTMLElement | null, ansk = root.querySelector('[data-ms-ansk]') as HTMLElement | null, ansrows = root.querySelector('[data-ms-ansrows]') as HTMLElement | null;
+    const bbEls = qa('[data-ms-bb]'), bbtime = root.querySelector('[data-ms-bbtime]') as HTMLElement | null, probEls = qa('[data-ms-prob]'), stepEls = qa('[data-ms-step]'), stepfill = root.querySelector('[data-ms-stepfill]') as HTMLElement | null;
+    const bblEls = qa('[data-ms-bbl]'), mktEls = qa('[data-ms-mkt]'), typing = root.querySelector('[data-ms-typing]') as HTMLElement | null, answered = root.querySelector('[data-ms-answered]') as HTMLElement | null;
+    const own = root.querySelector('[data-ms-own]') as HTMLElement | null, rivalEls = qa('[data-ms-rival]'), alert = root.querySelector('[data-ms-alert]') as HTMLElement | null;
+
+    const prs = [[13.5, 70.6, 36, 9.5], [50.8, 70.6, 31.8, 9.5], [13.5, 82.6, 25.4, 9.5], [40.3, 82.6, 32.8, 9.5]];
+    const answers: [string, [string, string, string][]][] = [
+      ['BIGGEST PRICE DROPS · 7D', [['Rival B · Walmart', '−8.4%', '#C2410C'], ['Rival A · Amazon', '−3.1%', '#C2410C']]],
+      ['COMPETITOR OOS', [['Rival C · eBay', 'Out of stock', '#7F7066'], ['Rival D · Target Plus', 'Out of stock', '#7F7066']]],
+      ['SET AN ALERT', [['Price drop > 5%', 'Email + Slack', '#1C130E'], ['Rival out of stock', 'In-app', '#1C130E']]],
+      ['WEEKLY SUMMARY', [['Prices down', '14', '#C2410C'], ['Prices up', '6', '#1E7A3D']]],
+    ];
+    const bbTimes = ['09:00', '09:14', '09:15', '10:02'];
+    let tk = 0, prevP = -1, prevBbl = -1;
+
+    function paint() {
+      const pIdx = Math.floor(tk / 2) % 4;
+      if (pIdx !== prevP) {
+        prevP = pIdx;
+        const p = prs[pIdx]; if (pr) { pr.style.left = p[0] + '%'; pr.style.top = p[1] + '%'; pr.style.width = p[2] + '%'; pr.style.height = p[3] + '%'; }
+        const an = answers[pIdx];
+        if (ansk) ansk.textContent = an[0];
+        if (ansrows) ansrows.innerHTML = an[1].map(([n, v, c], i) => `<div style="margin-top:6px;display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:#1C130E;animation:ms-in .4s ease ${(i * 0.12).toFixed(2)}s both"><span>${n}</span><span style="font-family:'Geist Mono',monospace;color:${c}">${v}</span></div>`).join('');
+      }
+      const bbPh = tk % 4, lost = bbPh === 1 || bbPh === 2;
+      if (bbtime) bbtime.textContent = bbTimes[bbPh];
+      // row0 = You (box when !lost), row1 = Rival seller (box when lost)
+      const rowHas = [!lost, lost], rowP = ['$24.99', lost ? '$24.95' : '$25.49'];
+      bbEls.forEach((el, i) => {
+        const has = rowHas[i];
+        el.style.background = has ? '#FFFFFF' : 'transparent'; el.style.borderColor = has ? '#1C130E' : '#EFE3DA';
+        const tag = el.querySelector('[data-ms-bbtag]') as HTMLElement; if (tag) tag.style.display = has ? 'flex' : 'none';
+        (el.querySelector('span') as HTMLElement).style.fontWeight = has ? '600' : '400';
+        (el.querySelector('[data-ms-bbp]') as HTMLElement).textContent = rowP[i];
+      });
+      const pi = tk % 4;
+      probEls.forEach((el, i) => { const on = i === pi; el.style.background = on ? '#FFF9F4' : '#FFFFFF'; (el.querySelector('[data-ms-probn]') as HTMLElement).style.color = on ? '#F7631E' : '#E2D3C8'; });
+      const st = tk % 5;
+      stepEls.forEach((el, i) => {
+        const on = i === st, dn = i < st;
+        el.style.background = on ? '#FFFFFF' : '#FFFCF9'; el.style.borderColor = on ? '#FFD8BE' : '#EFE3DA';
+        const n = el.querySelector('[data-ms-stepn]') as HTMLElement;
+        n.style.background = on || dn ? '#1C130E' : '#FFFFFF'; n.style.borderColor = on || dn ? '#1C130E' : '#EFE3DA'; n.style.color = on || dn ? '#FFFFFF' : '#C2410C'; n.style.boxShadow = on ? '0 0 0 6px rgba(247,99,30,.14)' : 'none';
+      });
+      if (stepfill) stepfill.style.width = Math.min(100, st * 33.4) + '%';
+
+      const bbl = Math.floor(tk / 2) % 3;
+      if (bbl !== prevBbl) {
+        prevBbl = bbl;
+        bblEls.forEach((el, i) => { const won = i !== bbl; const c = won ? '#1E7A3D' : '#B42318'; el.style.background = won ? '#EAF6EE' : '#FDECEB'; el.style.borderColor = won ? '#BFE5CC' : '#F5C6C3'; el.style.color = c; (el.querySelector('[data-ms-bbldot]') as HTMLElement).style.background = c; (el.querySelector('[data-ms-bbls]') as HTMLElement).textContent = won ? 'WON' : 'LOST'; });
+      }
+      const mi = tk % 4;
+      mktEls.forEach((el, i) => { const on = i === mi; el.style.background = on ? '#FFFFFF' : '#FFFCF9'; el.style.borderColor = on ? '#FFD8BE' : '#F5ECE5'; });
+      const aPh = tk % 3;
+      if (typing) typing.style.display = aPh === 0 ? 'flex' : 'none';
+      if (answered) answered.style.display = aPh === 0 ? 'none' : 'inline';
+
+      const ownLost = Math.floor(tk / 3) % 2 === 1;
+      if (own) { own.style.background = ownLost ? '#FDECEB' : '#EAF6EE'; own.style.borderColor = ownLost ? '#F5C6C3' : '#BFE5CC'; own.style.color = ownLost ? '#B42318' : '#1E7A3D'; (own.querySelector('[data-ms-owndot]') as HTMLElement).style.background = ownLost ? '#B42318' : '#1E7A3D'; (own.querySelector('[data-ms-ownt]') as HTMLElement).textContent = ownLost ? 'BUY BOX LOST' : 'BUY BOX WON'; }
+      const ri = tk % 3;
+      rivalEls.forEach((el, i) => { el.style.background = i === ri ? '#FFF9F4' : '#FFFFFF'; const pEl = el.querySelector('[data-ms-rivalp]') as HTMLElement; if (pEl && i === 0) { pEl.textContent = ownLost ? '$49.49' : '$51.99'; pEl.style.color = ownLost ? '#C2410C' : '#1C130E'; } });
+      if (alert) alert.style.display = (ownLost && window.innerWidth >= 1100) ? 'block' : 'none';
+    }
+    paint();
+    setInterval(() => { tk++; paint(); }, 1600);
+
+    qa('[data-ms-faqbtn]').forEach((b) => b.addEventListener('click', () => {
+      const item = b.closest('[data-ms-faq]');
+      const was = item?.classList.contains('is-open');
+      qa('[data-ms-faq]').forEach((el) => { el.classList.remove('is-open'); el.querySelector('[data-ms-faqbtn]')?.setAttribute('aria-expanded', 'false'); });
+      if (!was && item) { item.classList.add('is-open'); b.setAttribute('aria-expanded', 'true'); }
+    }));
+
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+      qa('[data-reveal]').forEach((el) => io.observe(el));
+    } else { qa('[data-reveal]').forEach((el) => el.classList.add('is-in')); }
+  }
+</script>
