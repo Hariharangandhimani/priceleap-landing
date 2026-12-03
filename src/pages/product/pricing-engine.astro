@@ -22,7 +22,7 @@ const basics = ['Calculates a SmartPrice for every SKU from the competitors you 
 const inputsData = [['Competitor prices', '3 tracked · cheapest $33.05'], ['Product cost', 'Total cost $24.80'], ['Your rule', 'Group · Headphones']];
 const checksData: [string, number][] = [['Floor $27.10', 3], ['Ceiling $34.00', 4], ['MAP $29.00', 5]];
 
-const compDots = [['Rival A · $33.05', 33.05], ['Rival B · $34.49', 34.49], ['Rival C · $35.20', 35.20]].map(([t, v]) => ({ t, x: pct(v as number).toFixed(2) }));
+const compDots = [['Rival A · $33.05', 33.05], ['Rival B · $34.49', 34.49], ['Rival C · $35.20', 35.20]].map(([t, v]) => ({ t: String(t), x: pct(v as number).toFixed(2) }));
 
 const inData: [string, string, string, string][] = [
   ['Competitor prices', 'Tracked competitor URLs, found by AI or added by you', '1x, 2x or 3x daily by plan, or on demand', 'M3 17l6-6 4 4 8-8M15 7h6v6'],
